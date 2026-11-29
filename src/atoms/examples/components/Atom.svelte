@@ -7,7 +7,7 @@
   
 
 
-  import Button from "$lib/components/guardian/source/Button.svelte";
+  import Button from "$lib/components/guardian/Button.svelte";
   import Switch from "$lib/components/guardian/Switch.svelte";
   import Dropdown from '$lib/components/guardian/Dropdown.svelte';
   import AudioPlayer from '$lib/components/guardian/AudioPlayer.svelte';
@@ -144,7 +144,9 @@
 
   <!-- Source Button -->
   
-  <Button icon="all-recipes" onClick={() => {console.log(`Clicked`)}} />
+  <!-- NOTE: a "Source" button ($lib/components/guardian/source/Button.svelte) was referenced here
+       but never existed in either project; using the guardian Button instead -->
+  <Button label={"Test button"} onClick={() => {console.log(`Clicked`)}} />
 
   <!-- Full width section -->
   <PageSection
