@@ -1,0 +1,49 @@
+:root:root {
+  // Configurable palette variables. You needn't use these, but several of those
+  // in DCAR group together so it can be useful to have them in one place
+  --main-motif-colour: #ffe500;
+  --copy-colour: #dcdcdc;
+  --border-colour: #303030;
+  --background-colour: #0e0e0e;
+  --media-caption-colour: #bababa;
+  --link-colour: #dcdcdc;
+  --link-hover-colour: #cacaca;
+
+  article {
+    // Overwritten variables on Dotcom
+    --article-background: var(--background-colour);
+    --textblock-text: var(--copy-colour);
+    --article-link-text: var(--link-colour);
+    --article-link-text-hover: var(--link-hover-colour);
+    --article-link-border: var(--link-colour);
+    --article-link-border-hover: var(--link-hover-colour);
+
+    --article-border: var(--border-colour);
+    --article-meta-lines: var(--border-colour);
+    --straight-lines: var(--border-colour);
+
+    --caption-main-media-text: var(--media-caption-colour);
+    --caption-text: var(--media-caption-colour);
+
+    --standfirst-text: var(--copy-colour);
+    --standfirst-link-text: var(--link-colour);
+    --standfirst-link-border: var(--link-colour);
+
+    --dateline: var(--copy-colour);
+
+    --series-title-text: var(--main-motif-colour);
+    --standfirst-bullet: var(--copy-colour);
+    --byline-anchor: var(--main-motif-colour);
+
+    --sub-meta-background: var(--background-colour);
+    --sub-meta-text: var(--main-motif-colour);
+    --sub-meta-text-hover: var(--background-colour);
+
+    --share-button: var(--main-motif-colour);
+    --share-button-border: var(--main-motif-colour);
+    --share-button-hover: var(--background-colour);
+
+    --follow-icon-fill: var(--main-motif-colour);
+    --follow-text: var(--copy-colour);
+  }
+}

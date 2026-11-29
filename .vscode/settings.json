@@ -1,0 +1,9 @@
+{
+  "CSSNavigation.alwaysIncludeGlobPatterns": [
+    "node_modules/interactive-style-library/dist/**/*.css"
+  ],
+  "editor.quickSuggestions": {
+    "strings": "on"
+  },
+  "somesass.scss.completion.mixinStyle": "nobracket"
+}

@@ -1,0 +1,113 @@
+@use "sass:map";
+@use "interactive-style-library/source/breakpoints" as *;
+
+////
+/// Customises the arrangement of the article page's furniture.
+///
+/// Use the `$tophat` and `$byline` module variables to configure layout changes.
+///
+/// To use this code, add `@use "$lib/styles/article-layout" with ($tophat: "...", $byline: "...")`
+/// to your main.scss, as shown in the examples below.
+///
+/// This module should only be imported into one atom per article.
+///
+/// NOTE: this only applies to articles rendered with the "StandardLayout", and it
+/// is *optional*. It's only needed if you wish to customise the article layout.
+/// See https://docs.google.com/document/d/1bQoLGU6VWPB2UCbDb6RXt0hjb3r2PEqcNNcLBWQrb5w
+///
+/// @example scss
+///  @use "$lib/styles/article-layout.scss" with (
+///    $tophat: "immersive",
+///  )
+///
+/// @example scss
+///  @use "$lib/styles/article-layout.scss" with (
+///    $tophat: "fullWidth",
+///    $byline: "inline",
+///  )
+////
+
+/// @type { "none" | "inline" | "showcase" | "immersive" | "fullWidth" }
+$tophat: "none" !default;
+
+/// @type { "leftCol" | "inline" }
+$byline: "leftCol" !default;
+
+main[data-layout="StandardLayout"] {
+  @if $tophat != "none" {
+    [data-gu-name="media"] {
+      position: relative;
+
+      // The grid has no explicit rows, so this adds a new row above row 1.
+      // The rest of the article keeps DCR's row numbers.
+      grid-row: span 1 / 1;
+      z-index: 1;
+
+      // Remove negative margins that force a default full-bleed effect
+      @media (max-width: map.get($breakpoints, phablet)) {
+        & > div > div {
+          margin-left: 0 !important;
+          margin-right: 0 !important;
+        }
+      }
+
+      @if $tophat == "fullWidth" {
+        grid-column: grid-start / grid-end;
+      } @else if $tophat == "immersive" {
+        @media (max-width: map.get($breakpoints, tablet)) {
+          grid-column: grid-start / grid-end;
+        }
+        @media (min-width: map.get($breakpoints, tablet)) {
+          grid-column: centre-column-start / centre-column-end;
+        }
+        @media (min-width: map.get($breakpoints, desktop)) {
+          grid-column: centre-column-start / right-column-end;
+        }
+        @media (min-width: map.get($breakpoints, leftCol)) {
+          grid-column: left-column-start / right-column-end;
+        }
+      } @else if $tophat == "showcase" {
+        @media (max-width: map.get($breakpoints, leftCol)) {
+          grid-column: centre-column-start / centre-column-end;
+        }
+        @media (min-width: map.get($breakpoints, leftCol)) {
+          grid-column: left-column-start / centre-column-end;
+        }
+      } @else {
+        grid-column: centre-column-start / centre-column-end;
+
+        // We can't pull the centre rule up to run alongside our main media element,
+        // so draw another one instead
+        @media (min-width: map.get($breakpoints, leftCol)) {
+          &::before {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: -10px;
+            width: 1px;
+            background-color: var(--article-border);
+            content: "";
+          }
+        }
+      }
+    }
+  }
+
+  @if $byline == "inline" {
+    @media (min-width: map.get($breakpoints, leftCol)) {
+      [data-gu-name="meta"] {
+        grid-column: centre-column-start / centre-column-end;
+        grid-row: 4;
+      }
+
+      [data-gu-name="body"] {
+        grid-row: 5;
+      }
+
+      [data-gu-name="centre-rule"],
+      [data-gu-name="right-column"] {
+        grid-row: 1 / span 5;
+      }
+    }
+  }
+}

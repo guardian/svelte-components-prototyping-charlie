@@ -1,0 +1,53 @@
+@use "interactive-style-library/source/all" as *;
+@use "interactive-style-library/visuals/all" as *;
+@use "$lib/styles/_colors" as *;
+// @use "$lib/styles/custom-palette" as *; // Uncomment for custom palette helpers
+
+// <IMPORTANT>
+//
+// The following mixin is designed to fix issues with the *old* interactive article structure. This old
+// structure only applies to articles released before 21st October 2026.
+//
+// See https://docs.google.com/document/d/1bQoLGU6VWPB2UCbDb6RXt0hjb3r2PEqcNNcLBWQrb5w
+//
+// You should uncomment this mixin only if you're building an atom to be included in an article
+// published before 21st October 2026.
+//
+// If in doubt, uncomment the mixin. It has no effect in the new-structure interactive articles. It
+// only applies its fixes to the old structure.
+//
+// @use "$lib/article-layout-deprecated/regular" with ($tophat: "none");
+//
+// If you're building an atom for a new-structure interactive article (published on or after 21st October)
+// and you want it to be a top hat, use this mixin instead.
+//
+// @use "$lib/styles/article-layout" with ($tophat: "inline", $byline: "inline");
+//
+// </IMPORTANT>
+
+/*
+the mq breakpoints are:
+ * desktop:          980px
+ * leftCol:         1140px
+ * mobile:           320px
+ * mobileLandscape:  480px
+ * mobileMedium:     375px
+ * phablet:          660px
+ * tablet:           740px
+ * wide:            1300px
+ */
+
+body {
+  @include light-mode-colors;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-color-scheme="light"]) body {
+    @include dark-mode-colors;
+  }
+}
+
+// Hide blue outline around atom on focus
+div#maincontent:focus {
+  box-shadow: none !important;
+}

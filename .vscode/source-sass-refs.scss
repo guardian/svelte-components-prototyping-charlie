@@ -1,0 +1,11 @@
+/* 
+ * This file is only here to tell the some-sass VS Code extension where to
+ * find the breakpoints and mixins exported by interactive-style-library. This code is not
+ * used by the atom in any way. It's only for your editor.
+ */
+
+@forward "/node_modules/interactive-style-library/dist/source/breakpoints.scss";
+@forward "/node_modules/interactive-style-library/dist/source/mq.scss";
+@forward "/node_modules/interactive-style-library/dist/source/typography.scss";
+@forward "/node_modules/interactive-style-library/dist/visuals/charts.scss";
+

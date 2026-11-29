@@ -1,0 +1,108 @@
+import { defineConfig } from "vite"
+import { svelte } from "@sveltejs/vite-plugin-svelte"
+import path from "path"
+import autoprefixer from "autoprefixer"
+import mergeSelectors from "postcss-combine-duplicated-selectors"
+import { viteStaticCopy } from "vite-plugin-static-copy"
+import replace from "@rollup/plugin-replace"
+import { testHarness } from "./scripts/testHarness.js"
+import { prerender } from "./scripts/prerender.js"
+import preact from "@preact/preset-vite"
+import { purgeInteractiveStylesCss } from "interactive-style-library/vite"
+
+const assetsPath = process.env.ATOM_ASSETS_PATH || ""
+
+// https://vitejs.dev/config/
+export default defineConfig(({ mode }) => {
+  return {
+    server: {
+      allowedHosts: ["remote-preview.code.dev-gutools.co.uk"],
+    },
+    resolve: {
+      alias: {
+        $lib: path.resolve(__dirname, "src/lib"),
+        $assets: path.resolve(__dirname, "src/assets"),
+      },
+    },
+    esbuild: {
+      // remove console.log and debugger statements from production builds
+      drop: ["debugger"],
+      // pure: [
+      //   "console.log",
+      //   "console.error",
+      //   "console.warn",
+      //   "console.debug",
+      //   "console.trace",
+      // ],
+    },
+    css: {
+      postcss: {
+        plugins: [autoprefixer(), mergeSelectors()],
+      },
+      devSourcemap: true,
+    },
+    plugins: [
+      replace({
+        values: {
+          __assetsPath__: assetsPath,
+          "gdn-cdn.s3.amazonaws.com": "interactive.guim.co.uk",
+        },
+        preventAssignment: true,
+      }),
+
+      svelte({
+        configFile: path.resolve(__dirname, "svelte.config.js"),
+        // Suppress warning about svelte-scroller using deprecated package.json "svelte" field
+        experimental: {
+          disableSvelteResolveWarnings: true,
+        },
+      }),
+
+      preact(),
+
+      testHarness(),
+
+      // generate prerendered HTML
+      // NOTE: Only works when you don't reference 'document' or 'window' in Svelte components.
+      // If you really need to use either of those, disable prerendering here.
+      prerender(),
+
+      // Run PurgeCSS on the final CSS output, to remove unused styles imported from "@guardian/source"
+      purgeInteractiveStylesCss(),
+
+      viteStaticCopy({
+        targets: [
+          {
+            src: path.resolve(__dirname, "src/assets/**/*"),
+            dest: path.resolve(__dirname, `build/assets`),
+          },
+        ],
+      }),
+    ],
+    root: path.resolve(__dirname, "src/atoms"),
+    publicDir: path.resolve(__dirname, "src/assets"),
+    build: {
+      copyPublicDir: false,
+      sourcemap: true,
+      target: "es2015",
+      minify: "terser",
+      emptyOutDir: true,
+      cssCodeSplit: false,
+      rollupOptions: {
+        input: path.resolve(__dirname, `src/atoms/${mode}/app.js`),
+        output: {
+          dir: path.resolve(__dirname, `build/${mode}`),
+          entryFileNames: "[name].js",
+          assetFileNames: "style.[ext]",
+          format: "iife",
+        },
+      },
+    },
+    ssr: {
+      // Dependences are not run through Vite's transform module by default.
+      // In some cases, you might want to uncomment this setting, e.g. when
+      // you want a React module to work with preact/compat aliasing.
+      // noExternal: true,
+    },
+  }
+})
