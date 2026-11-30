@@ -84,7 +84,9 @@ export default defineConfig(({ mode }) => {
     build: {
       copyPublicDir: false,
       sourcemap: true,
-      target: "es2015",
+      // es2020 rather than es2015: maplibre-gl / pmtiles (used by the map atoms)
+      // contain BigInt literals (eg. `123n`) that can't be transpiled to es2015
+      target: "es2020",
       minify: "terser",
       emptyOutDir: true,
       cssCodeSplit: false,

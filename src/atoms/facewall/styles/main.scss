@@ -1,24 +1,75 @@
 @use "interactive-style-library/source/all" as *;
 @use "interactive-style-library/visuals/all" as *;
 @use "$lib/styles/_colors" as *;
+// @use "$lib/styles/custom-palette" as *; // Uncomment for custom palette helpers
+@use "facewall";
+@use "panel";
+// <IMPORTANT>
+//
+// The following mixin is designed to fix issues with the *old* interactive article structure. This old
+// structure only applies to articles released before 21st October 2026.
+//
+// See https://docs.google.com/document/d/1bQoLGU6VWPB2UCbDb6RXt0hjb3r2PEqcNNcLBWQrb5w
+//
+// You should uncomment this mixin only if you're building an atom to be included in an article
+// published before 21st October 2026.
+//
+// If in doubt, uncomment the mixin. It has no effect in the new-structure interactive articles. It
+// only applies its fixes to the old structure.
+//
+// @use "$lib/article-layout-deprecated/regular" with ($tophat: "none");
+//
+// If you're building an atom for a new-structure interactive article (published on or after 21st October)
+// and you want it to be a top hat, use this mixin instead.
+//
+// @use "$lib/styles/article-layout" with ($tophat: "inline", $byline: "inline");
+//
+// </IMPORTANT>
 
-@use "$lib/article-layout-deprecated/regular" with (
-  // => "inline" or "full-width" if you're making a tophat (see README)
-  $tophat: "none"
-);
+/*
+the mq breakpoints are:
+ * desktop:          980px
+ * leftCol:         1140px
+ * mobile:           320px
+ * mobileLandscape:  480px
+ * mobileMedium:     375px
+ * phablet:          660px
+ * tablet:           740px
+ * wide:            1300px
+ */
 
-@import "interactive-style-library/source/all.css";
+// Facewall-specific colours, on top of the shared ones in _colors.scss
+@mixin facewall-light-colors {
+  --facewall-panel-bg: #e9ebef;
+}
 
+@mixin facewall-dark-colors {
+  --facewall-panel-bg: var(--secondary-bg-color);
+}
 
 body {
   @include light-mode-colors;
+  @include facewall-light-colors;
 
-  // dark-mode styles eg:
-  // background-color: var(--primary-bg-color) !important;
+  // Use the light/dark variables for the page itself, so it switches with them
+  background-color: var(--primary-bg-color) !important;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-color-scheme="light"]) body {
     @include dark-mode-colors;
+    @include facewall-dark-colors;
   }
+}
+
+// Guardian web pages set data-color-scheme="dark" when the reader picks dark
+// mode themselves, whatever the device setting. DarkModeToggle also uses this.
+:root[data-color-scheme="dark"] body {
+  @include dark-mode-colors;
+  @include facewall-dark-colors;
+}
+
+// Hide blue outline around atom on focus
+div#maincontent:focus {
+  box-shadow: none !important;
 }

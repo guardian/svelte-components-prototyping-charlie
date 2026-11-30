@@ -1,0 +1,120 @@
+@use "interactive-style-library/source/mq.scss" as *;
+
+.facewall_panel_container {
+  width: 100%;
+  display: inline-block;
+}
+
+.facewall_panel {
+  width: 100%;
+  flex: 0 0 100%;
+  background: var(--facewall-panel-bg);
+  color: var(--primary-text-color);
+  padding: 15px;
+  margin-bottom: 10px;
+  box-sizing: border-box;
+
+  @include mq($until: mobileLandscape) {
+    margin-right: 20px;
+  }
+
+  @include mq($from: mobileLandscape) {
+    margin-right: 10px;
+    padding: 20px;
+  }
+}
+
+#facewall_panel {
+  width: 100%;
+  display: inline-block;
+}
+
+.facewall_panel_closure {
+  width: 100%;
+  height: 40px;
+  
+  @include mq($from: mobileLandscape) {
+    margin-bottom: 20px;
+  }
+  
+}
+
+.facewall_panel_close {
+  box-sizing: border-box;
+  width: 22px;
+  height: 22px;
+  float: right;
+  border-radius: 11px;
+  cursor: pointer;
+  padding-left: 2px;
+  padding-top: 1px;
+  border: none;
+
+  svg {
+    fill: var(--primary-bg-color);
+    transform: rotate(-45deg);
+  }
+}
+
+.facewall_panel_editorial {
+  float: left;
+
+  @include mq($until: phablet) {
+    width: 100%;
+  }
+
+  @include mq($from: phablet) {
+    width: calc(60% - 20px);
+  }
+
+  h2 {
+    font-size: 20px;
+    line-height: 110%;
+    margin-bottom: 10px;
+    font-weight: 600;
+    -webkit-font-smoothing: antialiased;
+    color: var(--primary-text-color);
+    font-family:
+      "Guardian Titlepiece", "GH Guardian Headline", "Guardian Text Egyptian Web",
+      Georgia, serif;
+  }
+
+  p {
+    margin-top: 0;
+    margin-bottom: 0.75rem;
+    font-family: "Guardian Text Egyptian Web", Georgia, serif;
+    line-height: 150%;
+  }
+
+  a {
+    font-family: "Guardian Text Sans Web", "Agate Sans", sans-serif;
+    font-weight: 700;
+  }
+}
+
+.facewall_panel_image {
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
+  display: inline-block;
+  float: right;
+
+  @include mq($until: phablet) {
+    width: 100%;
+    margin-top: 10px;
+    height: 0;
+    padding-bottom: 100%;
+  }
+
+  @include mq($from: phablet, $until: desktop) {
+    width: 40%;
+    height: 0;
+    padding-bottom: 40%;
+  }
+
+  @include mq($from: desktop) {
+    width: 40%;
+    height: 0;
+    padding-bottom: 24%;
+  }
+}

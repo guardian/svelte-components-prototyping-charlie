@@ -2,6 +2,8 @@
   // import FurnitureWrapper from "$lib/components/FurnitureWrapper.svelte"
   // import {getExampleData, exampledata} from '$lib/stores/example.svelte.js';
   import { onMount } from "svelte"
+  // Dev-only light/dark preview toggle: renders nothing in production builds
+  import DarkModeToggle from "$lib/components/guardian/DarkModeToggle.svelte"
 
   onMount(async () => {
     // await getExampleData()
@@ -28,6 +30,8 @@
   <!-- <Scrolly></Scrolly> -->
   <!-- <AdvertPlaceholder /> -->
 </div>
+
+<DarkModeToggle />
 
 <style lang="scss">
   @include mq($until: tablet) {

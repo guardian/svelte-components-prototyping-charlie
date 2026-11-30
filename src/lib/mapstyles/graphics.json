@@ -4,24 +4,20 @@
   "glyphs": "https://interactive.guim.co.uk/maptiles/fonts/{fontstack}/{range}.pbf",
   "sprite": "https://tiles.dwcdn.net/sprites/dwsprites",
   "metadata": {
-    "copyright": "Copyright (c) 2016, KlokanTech.com & OpenMapTiles contributors. Copyright (c) 2015, CartoDB Inc. All rights reserved. Derived from 'CartoDB Basemaps' (https://github.com/CartoDB/CartoDB-basemaps) designed by Stamen and Paul Norman for CartoDB Inc., licensed under CC-BY 3.0."
+    "copyright": "Basemap data \u00a9 OpenStreetMap contributors, served via Protomaps. Positron design derived from 'CartoDB Basemaps' designed by Stamen and Paul Norman for CartoDB Inc., licensed under CC-BY 3.0."
   },
   "sources": {
-    "openmaptiles": {
+    "protomaps": {
       "type": "vector",
-      "tiles": [
-        "https://tiles-stg.dwcdn.net/no-cache/openmaptiles/v8/{z}/{x}/{y}.pbf"
-      ],
-      "minzoom": 0,
-      "maxzoom": 14
+      "url": "pmtiles://https://gdn-cdn.s3.amazonaws.com/maptiles/pmtiles/2025/20251208.pmtiles",
+      "attribution": "\u00a9 OpenStreetMap"
     },
     "terrain": {
-      "type": "vector",
-      "tiles": [
-        "https://tiles-stg.dwcdn.net/no-cache/terrain/v8/{z}/{x}/{y}.pbf"
-      ],
-      "minzoom": 3,
-      "maxzoom": 10
+      "type": "raster-dem",
+      "url": "pmtiles://https://interactive.guim.co.uk/maptiles/pmtiles/2026/mapterhorn/planet.pmtiles",
+      "tileSize": 256,
+      "maxzoom": 12,
+      "encoding": "terrarium"
     }
   },
   "layers": [
@@ -68,7 +64,7 @@
         ]
       },
       "id": "landuse_residential",
-      "source": "openmaptiles",
+      "source": "protomaps",
       "source-layer": "landuse",
       "filter": [
         "all",
@@ -83,7 +79,7 @@
           "==",
           [
             "get",
-            "class"
+            "kind"
           ],
           "residential"
         ]
@@ -137,15 +133,15 @@
         }
       },
       "id": "landcover_ice",
-      "source": "openmaptiles",
+      "source": "protomaps",
       "source-layer": "landcover",
       "filter": [
         "==",
         [
           "get",
-          "class"
+          "kind"
         ],
-        "ice"
+        "glacier"
       ]
     },
     {
@@ -168,15 +164,70 @@
         "fill-color": "#dcefde"
       },
       "id": "landcover_grass",
-      "source": "openmaptiles",
+      "source": "protomaps",
       "source-layer": "landcover",
       "filter": [
         "==",
         [
           "get",
-          "class"
+          "kind"
         ],
-        "grass"
+        "grassland"
+      ]
+    },
+    {
+      "type": "fill",
+      "minzoom": 5,
+      "paint": {
+        "fill-opacity": {
+          "base": 1.3,
+          "stops": [
+            [
+              5,
+              0.2
+            ],
+            [
+              14,
+              1
+            ]
+          ]
+        },
+        "fill-color": "#dcefde"
+      },
+      "id": "landuse_grass",
+      "source": "protomaps",
+      "source-layer": "landuse",
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "geometry-type"
+          ],
+          "Polygon"
+        ],
+        [
+          "in",
+          [
+            "get",
+            "kind"
+          ],
+          [
+            "literal",
+            [
+              "grass",
+              "meadow",
+              "park",
+              "national_park",
+              "garden",
+              "recreation_ground",
+              "pitch",
+              "playground",
+              "nature_reserve",
+              "allotments"
+            ]
+          ]
+        ]
       ]
     },
     {
@@ -198,325 +249,66 @@
         },
         "fill-color": "#cbe4ce"
       },
-      "id": "landcover_wood",
-      "source": "openmaptiles",
-      "source-layer": "landcover",
-      "filter": [
-        "==",
-        [
-          "get",
-          "class"
-        ],
-        "wood"
-      ]
-    },
-    {
-      "type": "fill",
-      "paint": {
-        "fill-outline-color": "rgba(0, 0, 0, 0)",
-        "fill-color": "#ffffff",
-        "fill-opacity": {
-          "base": 0.3,
-          "stops": [
-            [
-              3,
-              0.0041
-            ],
-            [
-              3.5,
-              0.25
-            ],
-            [
-              6,
-              0.25
-            ],
-            [
-              11.9,
-              0.0041
-            ]
-          ]
-        }
-      },
-      "maxzoom": 12,
-      "id": "mountains_1",
-      "source": "terrain",
-      "source-layer": "relief",
-      "filter": [
-        "==",
-        [
-          "get",
-          "shadow"
-        ],
-        1
-      ]
-    },
-    {
-      "type": "fill",
-      "paint": {
-        "fill-outline-color": "rgba(0, 0, 0, 0)",
-        "fill-color": "#ffffff",
-        "fill-opacity": {
-          "base": 0.3,
-          "stops": [
-            [
-              3,
-              0.0041
-            ],
-            [
-              3.5,
-              0.25
-            ],
-            [
-              6,
-              0.25
-            ],
-            [
-              11.9,
-              0.0041
-            ]
-          ]
-        }
-      },
-      "maxzoom": 12,
-      "id": "mountains_2",
-      "source": "terrain",
-      "source-layer": "relief",
-      "filter": [
-        "==",
-        [
-          "get",
-          "shadow"
-        ],
-        2
-      ]
-    },
-    {
-      "type": "fill",
-      "paint": {
-        "fill-outline-color": "rgba(0, 0, 0, 0)",
-        "fill-color": "#684731",
-        "fill-opacity": {
-          "base": 0.3,
-          "stops": [
-            [
-              3,
-              0.0041
-            ],
-            [
-              3.5,
-              0.25
-            ],
-            [
-              6,
-              0.18
-            ],
-            [
-              11.5,
-              0.15
-            ],
-            [
-              11.9,
-              0.03
-            ]
-          ]
-        }
-      },
-      "maxzoom": 12,
-      "id": "mountains_3",
-      "source": "terrain",
-      "source-layer": "relief",
+      "id": "landuse_wood",
+      "source": "protomaps",
+      "source-layer": "landuse",
       "filter": [
         "all",
         [
           "==",
           [
-            "get",
-            "shadow"
+            "geometry-type"
           ],
-          3
+          "Polygon"
         ],
         [
-          "!",
+          "in",
           [
-            "in",
+            "get",
+            "kind"
+          ],
+          [
+            "literal",
             [
-              "get",
-              "source_id"
-            ],
-            [
-              "literal",
-              [
-                2598,
-                4847,
-                4851
-              ]
+              "wood",
+              "forest"
             ]
           ]
         ]
       ]
     },
     {
-      "type": "fill",
-      "paint": {
-        "fill-outline-color": "rgba(0, 0, 0, 0)",
-        "fill-color": "#684731",
-        "fill-opacity": {
-          "base": 0.3,
-          "stops": [
-            [
-              3,
-              0.0041
-            ],
-            [
-              3.5,
-              0.25
-            ],
-            [
-              6,
-              0.18
-            ],
-            [
-              11.5,
-              0.15
-            ],
-            [
-              11.9,
-              0.03
-            ]
-          ]
-        }
-      },
-      "maxzoom": 12,
-      "id": "mountains_4",
+      "id": "mountains_hillshade",
+      "type": "hillshade",
       "source": "terrain",
-      "source-layer": "relief",
-      "filter": [
-        "all",
-        [
-          "==",
+      "minzoom": 3,
+      "maxzoom": 12,
+      "paint": {
+        "hillshade-illumination-anchor": "viewport",
+        "hillshade-illumination-direction": 335,
+        "hillshade-highlight-color": "rgba(255, 255, 255, 0.45)",
+        "hillshade-shadow-color": "rgba(104, 71, 49, 0.35)",
+        "hillshade-accent-color": "rgba(104, 71, 49, 0)",
+        "hillshade-exaggeration": [
+          "interpolate",
           [
-            "get",
-            "shadow"
+            "linear"
           ],
-          4
-        ],
-        [
-          "!",
           [
-            "in",
-            [
-              "get",
-              "source_id"
-            ],
-            [
-              "literal",
-              [
-                4848,
-                4852
-              ]
-            ]
-          ]
+            "zoom"
+          ],
+          3,
+          0,
+          3.5,
+          0.55,
+          6,
+          0.55,
+          11.5,
+          0.3,
+          12,
+          0
         ]
-      ]
-    },
-    {
-      "type": "fill",
-      "paint": {
-        "fill-outline-color": "rgba(0, 0, 0, 0)",
-        "fill-color": "#684731",
-        "fill-opacity": {
-          "base": 0.3,
-          "stops": [
-            [
-              3,
-              0.0041
-            ],
-            [
-              3.5,
-              0.25
-            ],
-            [
-              6,
-              0.18
-            ],
-            [
-              11.5,
-              0.15
-            ],
-            [
-              11.9,
-              0.03
-            ]
-          ]
-        }
-      },
-      "maxzoom": 12,
-      "id": "mountains_5",
-      "source": "terrain",
-      "source-layer": "relief",
-      "filter": [
-        "all",
-        [
-          "==",
-          [
-            "get",
-            "shadow"
-          ],
-          5
-        ],
-        [
-          "!=",
-          [
-            "get",
-            "source_id"
-          ],
-          4849
-        ]
-      ]
-    },
-    {
-      "type": "fill",
-      "paint": {
-        "fill-outline-color": "rgba(0, 0, 0, 0)",
-        "fill-color": "#684731",
-        "fill-opacity": {
-          "base": 0.3,
-          "stops": [
-            [
-              3,
-              0.0041
-            ],
-            [
-              3.5,
-              0.25
-            ],
-            [
-              6,
-              0.18
-            ],
-            [
-              11.5,
-              0.15
-            ],
-            [
-              11.9,
-              0.03
-            ]
-          ]
-        }
-      },
-      "maxzoom": 12,
-      "id": "mountains_6",
-      "source": "terrain",
-      "source-layer": "relief",
-      "filter": [
-        "==",
-        [
-          "get",
-          "shadow"
-        ],
-        6
-      ]
+      }
     },
     {
       "minzoom": 8,
@@ -538,14 +330,34 @@
       },
       "id": "waterway",
       "type": "line",
-      "source": "openmaptiles",
-      "source-layer": "waterway",
+      "source": "protomaps",
+      "source-layer": "water",
       "filter": [
-        "==",
+        "all",
         [
-          "geometry-type"
+          "==",
+          [
+            "geometry-type"
+          ],
+          "LineString"
         ],
-        "LineString"
+        [
+          "in",
+          [
+            "get",
+            "kind"
+          ],
+          [
+            "literal",
+            [
+              "river",
+              "stream",
+              "canal",
+              "ditch",
+              "drain"
+            ]
+          ]
+        ]
       ]
     },
     {
@@ -576,7 +388,7 @@
       },
       "id": "water-outline",
       "type": "line",
-      "source": "openmaptiles",
+      "source": "protomaps",
       "source-layer": "water",
       "filter": [
         "all",
@@ -588,12 +400,20 @@
           "Polygon"
         ],
         [
-          "!=",
+          "in",
           [
             "get",
-            "class"
+            "kind"
           ],
-          "swimming_pool"
+          [
+            "literal",
+            [
+              "water",
+              "lake",
+              "reservoir",
+              "dock"
+            ]
+          ]
         ]
       ]
     },
@@ -604,7 +424,7 @@
         "fill-antialias": true
       },
       "id": "water",
-      "source": "openmaptiles",
+      "source": "protomaps",
       "source-layer": "water",
       "filter": [
         "all",
@@ -616,12 +436,47 @@
           "Polygon"
         ],
         [
-          "!=",
+          "in",
           [
             "get",
-            "class"
+            "kind"
           ],
-          "swimming_pool"
+          [
+            "literal",
+            [
+              "water",
+              "lake",
+              "reservoir",
+              "dock"
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "ocean-outline",
+      "type": "line",
+      "paint": {
+        "line-color": "#aed6ea",
+        "line-width": 2
+      },
+      "source": "protomaps",
+      "source-layer": "water",
+      "filter": [
+        "in",
+        [
+          "get",
+          "kind"
+        ],
+        [
+          "literal",
+          [
+            "ocean",
+            "sea",
+            "bay",
+            "strait",
+            "fjord"
+          ]
         ]
       ]
     },
@@ -632,26 +487,35 @@
         "fill-antialias": true
       },
       "id": "ocean",
-      "source": "openmaptiles",
+      "source": "protomaps",
       "source-layer": "water",
       "filter": [
-        "==",
+        "in",
         [
           "get",
-          "class"
+          "kind"
         ],
-        "ocean"
+        [
+          "literal",
+          [
+            "ocean",
+            "sea",
+            "bay",
+            "strait",
+            "fjord"
+          ]
+        ]
       ]
     },
     {
-      "id": "bridge_platform",
+      "id": "landuse_pedestrian",
       "type": "fill",
       "paint": {
         "fill-color": "#f8f8f8",
         "fill-outline-color": "rgba(140,140,140,0.625)"
       },
-      "source": "openmaptiles",
-      "source-layer": "transportation",
+      "source": "protomaps",
+      "source-layer": "landuse",
       "filter": [
         "all",
         [
@@ -665,9 +529,203 @@
           "==",
           [
             "get",
-            "class"
+            "kind"
           ],
-          "bridge"
+          "pedestrian"
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "minzoom": 14,
+      "paint": {
+        "line-opacity": {
+          "stops": [
+            [
+              14,
+              0.5
+            ],
+            [
+              15,
+              1
+            ]
+          ]
+        },
+        "line-color": "#d8d8d8",
+        "line-width": [
+          "interpolate",
+          [
+            "exponential",
+            1.6
+          ],
+          [
+            "zoom"
+          ],
+          13,
+          0.4,
+          18,
+          6
+        ]
+      },
+      "id": "road_path",
+      "source": "protomaps",
+      "source-layer": "roads",
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "geometry-type"
+          ],
+          "LineString"
+        ],
+        [
+          "==",
+          [
+            "get",
+            "kind"
+          ],
+          "path"
+        ]
+      ]
+    },
+    {
+      "id": "aeroway-area",
+      "type": "fill",
+      "minzoom": 14,
+      "paint": {
+        "fill-color": "#ffffff"
+      },
+      "source": "protomaps",
+      "source-layer": "landuse",
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "geometry-type"
+          ],
+          "Polygon"
+        ],
+        [
+          "==",
+          [
+            "get",
+            "kind"
+          ],
+          "aerodrome"
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#ffffff",
+        "line-width": [
+          "interpolate",
+          [
+            "exponential",
+            1.5
+          ],
+          [
+            "zoom"
+          ],
+          12,
+          1,
+          17,
+          10
+        ]
+      },
+      "id": "aeroway-taxiway",
+      "minzoom": 12,
+      "source": "protomaps",
+      "source-layer": "roads",
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "geometry-type"
+          ],
+          "LineString"
+        ],
+        [
+          "==",
+          [
+            "get",
+            "kind"
+          ],
+          "aeroway"
+        ],
+        [
+          "==",
+          [
+            "get",
+            "kind_detail"
+          ],
+          "taxiway"
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#ffffff",
+        "line-width": [
+          "interpolate",
+          [
+            "exponential",
+            1.5
+          ],
+          [
+            "zoom"
+          ],
+          11,
+          4,
+          17,
+          50
+        ]
+      },
+      "id": "aeroway-runway",
+      "minzoom": 4,
+      "source": "protomaps",
+      "source-layer": "roads",
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "geometry-type"
+          ],
+          "LineString"
+        ],
+        [
+          "==",
+          [
+            "get",
+            "kind"
+          ],
+          "aeroway"
+        ],
+        [
+          "==",
+          [
+            "get",
+            "kind_detail"
+          ],
+          "runway"
         ]
       ]
     },
@@ -729,8 +787,8 @@
       },
       "minzoom": 12,
       "id": "tunnel_minor-casing",
-      "source": "openmaptiles",
-      "source-layer": "transportation",
+      "source": "protomaps",
+      "source-layer": "roads",
       "filter": [
         "all",
         [
@@ -741,26 +799,16 @@
           "LineString"
         ],
         [
+          "has",
+          "is_tunnel"
+        ],
+        [
           "==",
           [
             "get",
-            "brunnel"
+            "kind"
           ],
-          "tunnel"
-        ],
-        [
-          "in",
-          [
-            "get",
-            "class"
-          ],
-          [
-            "literal",
-            [
-              "minor",
-              "minor_construction"
-            ]
-          ]
+          "minor_road"
         ]
       ]
     },
@@ -809,8 +857,8 @@
       },
       "minzoom": 12,
       "id": "tunnel_minor",
-      "source": "openmaptiles",
-      "source-layer": "transportation",
+      "source": "protomaps",
+      "source-layer": "roads",
       "filter": [
         "all",
         [
@@ -821,26 +869,16 @@
           "LineString"
         ],
         [
+          "has",
+          "is_tunnel"
+        ],
+        [
           "==",
           [
             "get",
-            "brunnel"
+            "kind"
           ],
-          "tunnel"
-        ],
-        [
-          "in",
-          [
-            "get",
-            "class"
-          ],
-          [
-            "literal",
-            [
-              "minor",
-              "minor_construction"
-            ]
-          ]
+          "minor_road"
         ]
       ]
     },
@@ -904,8 +942,8 @@
       },
       "minzoom": 8,
       "id": "tunnel_major-casing",
-      "source": "openmaptiles",
-      "source-layer": "transportation",
+      "source": "protomaps",
+      "source-layer": "roads",
       "filter": [
         "all",
         [
@@ -916,32 +954,16 @@
           "LineString"
         ],
         [
+          "has",
+          "is_tunnel"
+        ],
+        [
           "==",
           [
             "get",
-            "brunnel"
+            "kind"
           ],
-          "tunnel"
-        ],
-        [
-          "in",
-          [
-            "get",
-            "class"
-          ],
-          [
-            "literal",
-            [
-              "secondary",
-              "secondary_construction",
-              "tertiary",
-              "tertiary_construction",
-              "primary",
-              "primary_construction",
-              "trunk",
-              "trunk_construction"
-            ]
-          ]
+          "major_road"
         ]
       ]
     },
@@ -992,8 +1014,8 @@
       },
       "minzoom": 8,
       "id": "tunnel_major",
-      "source": "openmaptiles",
-      "source-layer": "transportation",
+      "source": "protomaps",
+      "source-layer": "roads",
       "filter": [
         "all",
         [
@@ -1004,32 +1026,16 @@
           "LineString"
         ],
         [
+          "has",
+          "is_tunnel"
+        ],
+        [
           "==",
           [
             "get",
-            "brunnel"
+            "kind"
           ],
-          "tunnel"
-        ],
-        [
-          "in",
-          [
-            "get",
-            "class"
-          ],
-          [
-            "literal",
-            [
-              "secondary",
-              "secondary_construction",
-              "tertiary",
-              "tertiary_construction",
-              "primary",
-              "primary_construction",
-              "trunk",
-              "trunk_construction"
-            ]
-          ]
+          "major_road"
         ]
       ]
     },
@@ -1093,8 +1099,8 @@
       },
       "minzoom": 5,
       "id": "tunnel_motorway-casing",
-      "source": "openmaptiles",
-      "source-layer": "transportation",
+      "source": "protomaps",
+      "source-layer": "roads",
       "filter": [
         "all",
         [
@@ -1105,26 +1111,16 @@
           "LineString"
         ],
         [
+          "has",
+          "is_tunnel"
+        ],
+        [
           "==",
           [
             "get",
-            "brunnel"
+            "kind"
           ],
-          "tunnel"
-        ],
-        [
-          "in",
-          [
-            "get",
-            "class"
-          ],
-          [
-            "literal",
-            [
-              "motorway",
-              "motorway_construction"
-            ]
-          ]
+          "highway"
         ]
       ]
     },
@@ -1175,8 +1171,8 @@
       },
       "minzoom": 5,
       "id": "tunnel_motorway",
-      "source": "openmaptiles",
-      "source-layer": "transportation",
+      "source": "protomaps",
+      "source-layer": "roads",
       "filter": [
         "all",
         [
@@ -1187,26 +1183,16 @@
           "LineString"
         ],
         [
+          "has",
+          "is_tunnel"
+        ],
+        [
           "==",
           [
             "get",
-            "brunnel"
+            "kind"
           ],
-          "tunnel"
-        ],
-        [
-          "in",
-          [
-            "get",
-            "class"
-          ],
-          [
-            "literal",
-            [
-              "motorway",
-              "motorway_construction"
-            ]
-          ]
+          "highway"
         ]
       ]
     },
@@ -1235,8 +1221,8 @@
       },
       "id": "road_minor-casing",
       "minzoom": 5,
-      "source": "openmaptiles",
-      "source-layer": "transportation",
+      "source": "protomaps",
+      "source-layer": "roads",
       "filter": [
         "all",
         [
@@ -1247,26 +1233,27 @@
           "LineString"
         ],
         [
+          "!",
+          [
+            "has",
+            "is_tunnel"
+          ]
+        ],
+        [
+          "==",
+          [
+            "get",
+            "kind"
+          ],
+          "minor_road"
+        ],
+        [
           "!=",
           [
             "get",
-            "brunnel"
+            "kind_detail"
           ],
-          "tunnel"
-        ],
-        [
-          "in",
-          [
-            "get",
-            "class"
-          ],
-          [
-            "literal",
-            [
-              "minor",
-              "minor_construction"
-            ]
-          ]
+          "service"
         ]
       ]
     },
@@ -1295,8 +1282,8 @@
       },
       "id": "road_service",
       "minzoom": 5,
-      "source": "openmaptiles",
-      "source-layer": "transportation",
+      "source": "protomaps",
+      "source-layer": "roads",
       "filter": [
         "all",
         [
@@ -1307,26 +1294,27 @@
           "LineString"
         ],
         [
-          "!=",
+          "!",
           [
-            "get",
-            "brunnel"
-          ],
-          "tunnel"
+            "has",
+            "is_tunnel"
+          ]
         ],
         [
-          "in",
+          "==",
           [
             "get",
-            "class"
+            "kind"
           ],
+          "minor_road"
+        ],
+        [
+          "==",
           [
-            "literal",
-            [
-              "service",
-              "service_construction"
-            ]
-          ]
+            "get",
+            "kind_detail"
+          ],
+          "service"
         ]
       ]
     },
@@ -1357,8 +1345,8 @@
       },
       "id": "road_secondary_tertiary-casing",
       "minzoom": 6,
-      "source": "openmaptiles",
-      "source-layer": "transportation",
+      "source": "protomaps",
+      "source-layer": "roads",
       "filter": [
         "all",
         [
@@ -1369,26 +1357,31 @@
           "LineString"
         ],
         [
-          "!=",
+          "!",
+          [
+            "has",
+            "is_tunnel"
+          ]
+        ],
+        [
+          "==",
           [
             "get",
-            "brunnel"
+            "kind"
           ],
-          "tunnel"
+          "major_road"
         ],
         [
           "in",
           [
             "get",
-            "class"
+            "kind_detail"
           ],
           [
             "literal",
             [
               "secondary",
-              "secondary_construction",
-              "tertiary",
-              "tertiary_construction"
+              "tertiary"
             ]
           ]
         ]
@@ -1429,8 +1422,8 @@
           32.637362637362635
         ]
       },
-      "source": "openmaptiles",
-      "source-layer": "transportation",
+      "source": "protomaps",
+      "source-layer": "roads",
       "filter": [
         "all",
         [
@@ -1441,37 +1434,19 @@
           "LineString"
         ],
         [
-          "!=",
+          "!",
           [
-            "get",
-            "brunnel"
-          ],
-          "tunnel"
+            "has",
+            "is_tunnel"
+          ]
         ],
         [
-          "any",
+          "==",
           [
-            "in",
-            [
-              "get",
-              "class"
-            ],
-            [
-              "literal",
-              [
-                "trunk",
-                "trunk_construction"
-              ]
-            ]
+            "get",
+            "kind_detail"
           ],
-          [
-            "==",
-            [
-              "get",
-              "network"
-            ],
-            "us-state"
-          ]
+          "trunk"
         ]
       ]
     },
@@ -1510,8 +1485,8 @@
           18.285714285714285
         ]
       },
-      "source": "openmaptiles",
-      "source-layer": "transportation",
+      "source": "protomaps",
+      "source-layer": "roads",
       "filter": [
         "all",
         [
@@ -1522,34 +1497,29 @@
           "LineString"
         ],
         [
-          "!=",
+          "!",
           [
-            "get",
-            "brunnel"
-          ],
-          "tunnel"
+            "has",
+            "is_tunnel"
+          ]
         ],
         [
           "in",
           [
             "get",
-            "class"
+            "kind"
           ],
           [
             "literal",
             [
-              "motorway",
-              "motorway_construction"
+              "highway",
+              "major_road"
             ]
           ]
         ],
         [
-          "==",
-          [
-            "get",
-            "ramp"
-          ],
-          1
+          "has",
+          "is_link"
         ]
       ]
     },
@@ -1588,8 +1558,8 @@
           34.666666666666664
         ]
       },
-      "source": "openmaptiles",
-      "source-layer": "transportation",
+      "source": "protomaps",
+      "source-layer": "roads",
       "filter": [
         "all",
         [
@@ -1600,34 +1570,26 @@
           "LineString"
         ],
         [
-          "!=",
+          "!",
           [
-            "get",
-            "brunnel"
-          ],
-          "tunnel"
-        ],
-        [
-          "in",
-          [
-            "get",
-            "class"
-          ],
-          [
-            "literal",
-            [
-              "motorway",
-              "motorway_construction"
-            ]
+            "has",
+            "is_tunnel"
           ]
         ],
         [
-          "!=",
+          "==",
           [
             "get",
-            "ramp"
+            "kind"
           ],
-          1
+          "highway"
+        ],
+        [
+          "!",
+          [
+            "has",
+            "is_link"
+          ]
         ]
       ]
     },
@@ -1669,8 +1631,8 @@
         "line-translate-anchor": "map"
       },
       "id": "road_minor",
-      "source": "openmaptiles",
-      "source-layer": "transportation",
+      "source": "protomaps",
+      "source-layer": "roads",
       "filter": [
         "all",
         [
@@ -1681,26 +1643,27 @@
           "LineString"
         ],
         [
+          "!",
+          [
+            "has",
+            "is_tunnel"
+          ]
+        ],
+        [
+          "==",
+          [
+            "get",
+            "kind"
+          ],
+          "minor_road"
+        ],
+        [
           "!=",
           [
             "get",
-            "brunnel"
+            "kind_detail"
           ],
-          "tunnel"
-        ],
-        [
-          "in",
-          [
-            "get",
-            "class"
-          ],
-          [
-            "literal",
-            [
-              "minor",
-              "minor_construction"
-            ]
-          ]
+          "service"
         ]
       ]
     },
@@ -1743,8 +1706,8 @@
         ]
       },
       "id": "road_secondary_tertiary",
-      "source": "openmaptiles",
-      "source-layer": "transportation",
+      "source": "protomaps",
+      "source-layer": "roads",
       "filter": [
         "all",
         [
@@ -1755,26 +1718,31 @@
           "LineString"
         ],
         [
-          "!=",
+          "!",
+          [
+            "has",
+            "is_tunnel"
+          ]
+        ],
+        [
+          "==",
           [
             "get",
-            "brunnel"
+            "kind"
           ],
-          "tunnel"
+          "major_road"
         ],
         [
           "in",
           [
             "get",
-            "class"
+            "kind_detail"
           ],
           [
             "literal",
             [
               "secondary",
-              "secondary_construction",
-              "tertiary",
-              "tertiary_construction"
+              "tertiary"
             ]
           ]
         ]
@@ -1819,8 +1787,8 @@
         ]
       },
       "id": "road_primary",
-      "source": "openmaptiles",
-      "source-layer": "transportation",
+      "source": "protomaps",
+      "source-layer": "roads",
       "filter": [
         "all",
         [
@@ -1831,26 +1799,19 @@
           "LineString"
         ],
         [
-          "!=",
+          "!",
           [
-            "get",
-            "brunnel"
-          ],
-          "tunnel"
+            "has",
+            "is_tunnel"
+          ]
         ],
         [
-          "in",
+          "==",
           [
             "get",
-            "class"
+            "kind_detail"
           ],
-          [
-            "literal",
-            [
-              "primary",
-              "primary_construction"
-            ]
-          ]
+          "primary"
         ]
       ]
     },
@@ -1901,8 +1862,8 @@
         ]
       },
       "id": "road_trunk",
-      "source": "openmaptiles",
-      "source-layer": "transportation",
+      "source": "protomaps",
+      "source-layer": "roads",
       "filter": [
         "all",
         [
@@ -1913,37 +1874,19 @@
           "LineString"
         ],
         [
-          "!=",
+          "!",
           [
-            "get",
-            "brunnel"
-          ],
-          "tunnel"
+            "has",
+            "is_tunnel"
+          ]
         ],
         [
-          "any",
+          "==",
           [
-            "in",
-            [
-              "get",
-              "class"
-            ],
-            [
-              "literal",
-              [
-                "trunk",
-                "trunk_construction"
-              ]
-            ]
+            "get",
+            "kind_detail"
           ],
-          [
-            "==",
-            [
-              "get",
-              "network"
-            ],
-            "us-state"
-          ]
+          "trunk"
         ]
       ]
     },
@@ -1982,8 +1925,8 @@
           16
         ]
       },
-      "source": "openmaptiles",
-      "source-layer": "transportation",
+      "source": "protomaps",
+      "source-layer": "roads",
       "filter": [
         "all",
         [
@@ -1994,34 +1937,29 @@
           "LineString"
         ],
         [
-          "!=",
+          "!",
           [
-            "get",
-            "brunnel"
-          ],
-          "tunnel"
+            "has",
+            "is_tunnel"
+          ]
         ],
         [
           "in",
           [
             "get",
-            "class"
+            "kind"
           ],
           [
             "literal",
             [
-              "motorway",
-              "motorway_construction"
+              "highway",
+              "major_road"
             ]
           ]
         ],
         [
-          "==",
-          [
-            "get",
-            "ramp"
-          ],
-          1
+          "has",
+          "is_link"
         ]
       ]
     },
@@ -2072,8 +2010,8 @@
         ]
       },
       "id": "road_major_motorway",
-      "source": "openmaptiles",
-      "source-layer": "transportation",
+      "source": "protomaps",
+      "source-layer": "roads",
       "filter": [
         "all",
         [
@@ -2084,141 +2022,26 @@
           "LineString"
         ],
         [
-          "!=",
+          "!",
           [
-            "get",
-            "brunnel"
-          ],
-          "tunnel"
-        ],
-        [
-          "in",
-          [
-            "get",
-            "class"
-          ],
-          [
-            "literal",
-            [
-              "motorway",
-              "motorway_construction"
-            ]
+            "has",
+            "is_tunnel"
           ]
         ],
-        [
-          "!=",
-          [
-            "get",
-            "ramp"
-          ],
-          1
-        ]
-      ]
-    },
-    {
-      "minzoom": 13,
-      "paint": {
-        "line-opacity": {
-          "stops": [
-            [
-              13,
-              0.5
-            ],
-            [
-              14,
-              1
-            ]
-          ]
-        },
-        "line-color": "#c8c8c8",
-        "line-width": [
-          "step",
-          [
-            "zoom"
-          ],
-          0.6,
-          15,
-          1
-        ]
-      },
-      "type": "line",
-      "id": "railway",
-      "source": "openmaptiles",
-      "source-layer": "transportation",
-      "filter": [
-        "all",
         [
           "==",
           [
             "get",
-            "class"
+            "kind"
           ],
-          "rail"
+          "highway"
         ],
         [
-          "!=",
+          "!",
           [
-            "get",
-            "brunnel"
-          ],
-          "tunnel"
-        ]
-      ]
-    },
-    {
-      "minzoom": 13,
-      "paint": {
-        "line-opacity": {
-          "stops": [
-            [
-              13,
-              0.5
-            ],
-            [
-              14,
-              1
-            ]
+            "has",
+            "is_link"
           ]
-        },
-        "line-color": "#c8c8c8",
-        "line-width": [
-          "step",
-          [
-            "zoom"
-          ],
-          3,
-          15,
-          4.5
-        ],
-        "line-dasharray": [
-          0.33,
-          2.7
-        ]
-      },
-      "type": "line",
-      "layout": {
-        "line-cap": "butt"
-      },
-      "id": "railway-dash",
-      "source": "openmaptiles",
-      "source-layer": "transportation",
-      "filter": [
-        "all",
-        [
-          "==",
-          [
-            "get",
-            "class"
-          ],
-          "rail"
-        ],
-        [
-          "!=",
-          [
-            "get",
-            "brunnel"
-          ],
-          "tunnel"
         ]
       ]
     },
@@ -2250,25 +2073,47 @@
       },
       "type": "line",
       "id": "railway-transit",
-      "source": "openmaptiles",
-      "source-layer": "transportation",
+      "source": "protomaps",
+      "source-layer": "roads",
       "filter": [
         "all",
         [
           "==",
           [
-            "get",
-            "class"
+            "geometry-type"
           ],
-          "transit"
+          "LineString"
         ],
         [
-          "!=",
+          "!",
+          [
+            "has",
+            "is_tunnel"
+          ]
+        ],
+        [
+          "==",
           [
             "get",
-            "brunnel"
+            "kind"
           ],
-          "tunnel"
+          "rail"
+        ],
+        [
+          "in",
+          [
+            "get",
+            "kind_detail"
+          ],
+          [
+            "literal",
+            [
+              "transit",
+              "light_rail",
+              "subway",
+              "tram"
+            ]
+          ]
         ]
       ]
     },
@@ -2307,25 +2152,166 @@
         "line-cap": "butt"
       },
       "id": "railway-transit-dash",
-      "source": "openmaptiles",
-      "source-layer": "transportation",
+      "source": "protomaps",
+      "source-layer": "roads",
       "filter": [
         "all",
         [
           "==",
           [
-            "get",
-            "class"
+            "geometry-type"
           ],
-          "transit"
+          "LineString"
         ],
         [
-          "!=",
+          "!",
+          [
+            "has",
+            "is_tunnel"
+          ]
+        ],
+        [
+          "==",
           [
             "get",
-            "brunnel"
+            "kind"
           ],
-          "tunnel"
+          "rail"
+        ],
+        [
+          "in",
+          [
+            "get",
+            "kind_detail"
+          ],
+          [
+            "literal",
+            [
+              "transit",
+              "light_rail",
+              "subway",
+              "tram"
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "minzoom": 13,
+      "paint": {
+        "line-opacity": {
+          "stops": [
+            [
+              13,
+              0.5
+            ],
+            [
+              14,
+              1
+            ]
+          ]
+        },
+        "line-color": "#c8c8c8",
+        "line-width": [
+          "step",
+          [
+            "zoom"
+          ],
+          0.6,
+          15,
+          1
+        ]
+      },
+      "type": "line",
+      "id": "railway",
+      "source": "protomaps",
+      "source-layer": "roads",
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "geometry-type"
+          ],
+          "LineString"
+        ],
+        [
+          "!",
+          [
+            "has",
+            "is_tunnel"
+          ]
+        ],
+        [
+          "==",
+          [
+            "get",
+            "kind"
+          ],
+          "rail"
+        ]
+      ]
+    },
+    {
+      "minzoom": 13,
+      "paint": {
+        "line-opacity": {
+          "stops": [
+            [
+              13,
+              0.5
+            ],
+            [
+              14,
+              1
+            ]
+          ]
+        },
+        "line-color": "#c8c8c8",
+        "line-width": [
+          "step",
+          [
+            "zoom"
+          ],
+          3,
+          15,
+          4.5
+        ],
+        "line-dasharray": [
+          0.33,
+          2.7
+        ]
+      },
+      "type": "line",
+      "layout": {
+        "line-cap": "butt"
+      },
+      "id": "railway-dash",
+      "source": "protomaps",
+      "source-layer": "roads",
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "geometry-type"
+          ],
+          "LineString"
+        ],
+        [
+          "!",
+          [
+            "has",
+            "is_tunnel"
+          ]
+        ],
+        [
+          "==",
+          [
+            "get",
+            "kind"
+          ],
+          "rail"
         ]
       ]
     },
@@ -2338,30 +2324,19 @@
         "fill-outline-color": "#cfcfcf",
         "fill-antialias": true
       },
-      "source": "openmaptiles",
-      "source-layer": "building",
+      "source": "protomaps",
+      "source-layer": "buildings",
       "filter": [
-        "any",
+        "in",
         [
-          "all",
-          [
-            "has",
-            "layer"
-          ],
-          [
-            ">=",
-            [
-              "get",
-              "layer"
-            ],
-            0
-          ]
+          "get",
+          "kind"
         ],
         [
-          "!",
+          "literal",
           [
-            "has",
-            "layer"
+            "building",
+            "building_part"
           ]
         ]
       ]
@@ -2390,8 +2365,8 @@
           40
         ]
       },
-      "source": "openmaptiles",
-      "source-layer": "waterway",
+      "source": "protomaps",
+      "source-layer": "water",
       "filter": [
         "all",
         [
@@ -2402,12 +2377,25 @@
           "LineString"
         ],
         [
-          "==",
+          "has",
+          "bridge"
+        ],
+        [
+          "in",
           [
             "get",
-            "brunnel"
+            "kind"
           ],
-          "bridge"
+          [
+            "literal",
+            [
+              "river",
+              "stream",
+              "canal",
+              "ditch",
+              "drain"
+            ]
+          ]
         ]
       ]
     },
@@ -2435,8 +2423,85 @@
           30
         ]
       },
-      "source": "openmaptiles",
-      "source-layer": "waterway",
+      "source": "protomaps",
+      "source-layer": "water",
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "geometry-type"
+          ],
+          "LineString"
+        ],
+        [
+          "has",
+          "bridge"
+        ],
+        [
+          "in",
+          [
+            "get",
+            "kind"
+          ],
+          [
+            "literal",
+            [
+              "river",
+              "stream",
+              "canal",
+              "ditch",
+              "drain"
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "minzoom": 2,
+      "paint": {
+        "line-opacity": {
+          "stops": [
+            [
+              2,
+              0
+            ],
+            [
+              4,
+              0.625
+            ]
+          ]
+        },
+        "line-width": 1,
+        "line-color": "#c8c8c8",
+        "line-dasharray": {
+          "stops": [
+            [
+              0,
+              [
+                4,
+                3
+              ]
+            ],
+            [
+              12,
+              [
+                6,
+                4
+              ]
+            ]
+          ]
+        }
+      },
+      "id": "boundary_state",
+      "maxzoom": 8,
+      "source": "protomaps",
+      "source-layer": "boundaries",
       "filter": [
         "all",
         [
@@ -2450,9 +2515,9 @@
           "==",
           [
             "get",
-            "brunnel"
+            "kind"
           ],
-          "bridge"
+          "region"
         ]
       ]
     },
@@ -2484,25 +2549,24 @@
         },
         "line-blur": 1
       },
-      "source": "openmaptiles",
-      "source-layer": "boundary",
+      "source": "protomaps",
+      "source-layer": "boundaries",
       "filter": [
         "all",
         [
           "==",
           [
-            "get",
-            "admin_level"
+            "geometry-type"
           ],
-          2
+          "LineString"
         ],
         [
           "==",
           [
             "get",
-            "maritime"
+            "kind"
           ],
-          0
+          "country"
         ]
       ]
     },
@@ -2526,7 +2590,57 @@
           ],
           [
             "get",
-            "name_en"
+            "name"
+          ]
+        ]
+      },
+      "paint": {
+        "text-halo-color": "#fafafa",
+        "text-halo-width": 2,
+        "text-halo-blur": 1,
+        "text-color": "#3b8bb6"
+      },
+      "id": "label_water_name_line_major",
+      "maxzoom": 14,
+      "minzoom": 5,
+      "source": "protomaps",
+      "source-layer": "water",
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "geometry-type"
+          ],
+          "LineString"
+        ],
+        [
+          "==",
+          [
+            "get",
+            "kind"
+          ],
+          "river"
+        ]
+      ]
+    },
+    {
+      "type": "symbol",
+      "layout": {
+        "text-font": [
+          "Gdn Text Sans TS3Regular"
+        ],
+        "text-size": 12,
+        "text-anchor": "center",
+        "text-justify": "center",
+        "text-letter-spacing": 0.2,
+        "symbol-placement": "line-center",
+        "symbol-spacing": 1000,
+        "text-field": [
+          "coalesce",
+          [
+            "get",
+            "name:en"
           ],
           [
             "get",
@@ -2566,8 +2680,8 @@
       },
       "minzoom": 10,
       "id": "label_water_name_line_minor",
-      "source": "openmaptiles",
-      "source-layer": "waterway",
+      "source": "protomaps",
+      "source-layer": "water",
       "filter": [
         "all",
         [
@@ -2578,68 +2692,13 @@
           "LineString"
         ],
         [
-          "!=",
+          "==",
           [
             "get",
-            "brunnel"
+            "kind"
           ],
-          "tunnel"
-        ],
-        [
-          "!=",
-          [
-            "get",
-            "class"
-          ],
-          "stream"
+          "canal"
         ]
-      ]
-    },
-    {
-      "type": "symbol",
-      "layout": {
-        "text-font": [
-          "Gdn Text Sans TS3Regular"
-        ],
-        "text-size": 12,
-        "text-anchor": "center",
-        "text-justify": "center",
-        "text-letter-spacing": 0.2,
-        "symbol-placement": "line-center",
-        "symbol-spacing": 1000,
-        "text-field": [
-          "coalesce",
-          [
-            "get",
-            "name:en"
-          ],
-          [
-            "get",
-            "name_en"
-          ],
-          [
-            "get",
-            "name"
-          ]
-        ]
-      },
-      "paint": {
-        "text-halo-color": "#fafafa",
-        "text-halo-width": 2,
-        "text-halo-blur": 1,
-        "text-color": "#3b8bb6"
-      },
-      "id": "label_water_name_line_major",
-      "maxzoom": 14,
-      "minzoom": 5,
-      "source": "openmaptiles",
-      "source-layer": "water_name",
-      "filter": [
-        "==",
-        [
-          "geometry-type"
-        ],
-        "LineString"
       ]
     },
     {
@@ -2649,10 +2708,6 @@
           [
             "get",
             "name:en"
-          ],
-          [
-            "get",
-            "name_en"
           ],
           [
             "get",
@@ -2698,34 +2753,14 @@
       },
       "id": "label_water_name",
       "type": "symbol",
-      "source": "openmaptiles",
-      "source-layer": "water_name",
+      "source": "protomaps",
+      "source-layer": "water",
       "filter": [
-        "all",
+        "==",
         [
-          "==",
-          [
-            "geometry-type"
-          ],
-          "Point"
+          "geometry-type"
         ],
-        [
-          "!",
-          [
-            "in",
-            [
-              "get",
-              "class"
-            ],
-            [
-              "literal",
-              [
-                "lake",
-                "bay"
-              ]
-            ]
-          ]
-        ]
+        "Point"
       ]
     },
     {
@@ -2745,10 +2780,6 @@
           [
             "get",
             "name:en"
-          ],
-          [
-            "get",
-            "name_en"
           ],
           [
             "get",
@@ -2768,8 +2799,8 @@
       },
       "id": "highway_name_other",
       "minzoom": 15,
-      "source": "openmaptiles",
-      "source-layer": "transportation_name",
+      "source": "protomaps",
+      "source-layer": "roads",
       "filter": [
         "all",
         [
@@ -2780,19 +2811,12 @@
           "LineString"
         ],
         [
-          "in",
+          "!=",
           [
             "get",
-            "class"
+            "kind"
           ],
-          [
-            "literal",
-            [
-              "trunk",
-              "primary",
-              "secondary"
-            ]
-          ]
+          "highway"
         ]
       ]
     },
@@ -2816,10 +2840,6 @@
           ],
           [
             "get",
-            "name_en"
-          ],
-          [
-            "get",
             "name"
           ]
         ]
@@ -2832,8 +2852,8 @@
       },
       "id": "highway_name_motorway",
       "minzoom": 13,
-      "source": "openmaptiles",
-      "source-layer": "transportation_name",
+      "source": "protomaps",
+      "source-layer": "roads",
       "filter": [
         "all",
         [
@@ -2844,177 +2864,12 @@
           "LineString"
         ],
         [
-          "in",
-          [
-            "get",
-            "class"
-          ],
-          [
-            "literal",
-            [
-              "motorway",
-              "motorway_construction"
-            ]
-          ]
-        ]
-      ]
-    },
-    {
-      "layout": {
-        "text-anchor": [
-          "step",
-          [
-            "zoom"
-          ],
-          "center",
-          15,
-          "center"
-        ],
-        "text-justify": [
-          "step",
-          [
-            "zoom"
-          ],
-          "center",
-          15,
-          "center"
-        ],
-        "text-max-width": [
-          "step",
-          [
-            "zoom"
-          ],
-          8,
-          15,
-          8
-        ],
-        "symbol-spacing": [
-          "step",
-          [
-            "zoom"
-          ],
-          250,
-          15,
-          250
-        ],
-        "text-font": [
-          "step",
-          [
-            "zoom"
-          ],
-          [
-            "literal",
-            [
-              "Gdn Text Sans TS3Regular"
-            ]
-          ],
-          15,
-          [
-            "literal",
-            [
-              "Gdn Text Sans TS3Bold"
-            ]
-          ]
-        ],
-        "text-letter-spacing": [
-          "step",
-          [
-            "zoom"
-          ],
-          0.05,
-          15,
-          0.05
-        ],
-        "text-size": [
-          "step",
-          [
-            "zoom"
-          ],
-          12,
-          15,
-          14
-        ],
-        "text-field": [
-          "coalesce",
-          [
-            "get",
-            "name:en"
-          ],
-          [
-            "get",
-            "name_en"
-          ],
-          [
-            "get",
-            "name"
-          ]
-        ]
-      },
-      "paint": {
-        "text-color": [
-          "step",
-          [
-            "zoom"
-          ],
-          "#707070",
-          15,
-          "#707070"
-        ],
-        "text-halo-color": [
-          "step",
-          [
-            "zoom"
-          ],
-          "#fafafa",
-          15,
-          "#fafafa"
-        ],
-        "text-halo-width": [
-          "step",
-          [
-            "zoom"
-          ],
-          2,
-          15,
-          2
-        ]
-      },
-      "type": "symbol",
-      "id": "label_place_other",
-      "minzoom": 14,
-      "source": "openmaptiles",
-      "source-layer": "place",
-      "filter": [
-        "all",
-        [
           "==",
           [
-            "geometry-type"
+            "get",
+            "kind"
           ],
-          "Point"
-        ],
-        [
-          "!",
-          [
-            "in",
-            [
-              "get",
-              "class"
-            ],
-            [
-              "literal",
-              [
-                "city",
-                "suburb",
-                "town",
-                "village",
-                "province",
-                "country",
-                "state",
-                "continent"
-              ]
-            ]
-          ]
+          "highway"
         ]
       ]
     },
@@ -3117,10 +2972,6 @@
           [
             "get",
             "name:en"
-          ],
-          [
-            "get",
-            "name_en"
           ],
           [
             "get",
@@ -3190,8 +3041,8 @@
       "type": "symbol",
       "minzoom": 12,
       "id": "label_place_suburb",
-      "source": "openmaptiles",
-      "source-layer": "place",
+      "source": "protomaps",
+      "source-layer": "places",
       "filter": [
         "all",
         [
@@ -3205,23 +3056,200 @@
           "==",
           [
             "get",
-            "class"
+            "kind_detail"
           ],
           "suburb"
-        ],
-        [
-          "all",
+        ]
+      ]
+    },
+    {
+      "layout": {
+        "text-anchor": [
+          "step",
           [
-            "has",
-            "rank"
+            "zoom"
+          ],
+          "center",
+          15,
+          "center"
+        ],
+        "text-justify": [
+          "step",
+          [
+            "zoom"
+          ],
+          "center",
+          15,
+          "center"
+        ],
+        "text-max-width": [
+          "step",
+          [
+            "zoom"
+          ],
+          8,
+          15,
+          8
+        ],
+        "symbol-spacing": [
+          "step",
+          [
+            "zoom"
+          ],
+          250,
+          15,
+          250
+        ],
+        "text-font": [
+          "step",
+          [
+            "zoom"
           ],
           [
-            "<=",
+            "literal",
+            [
+              "Gdn Text Sans TS3Regular"
+            ]
+          ],
+          15,
+          [
+            "literal",
+            [
+              "Gdn Text Sans TS3Bold"
+            ]
+          ]
+        ],
+        "text-letter-spacing": [
+          "step",
+          [
+            "zoom"
+          ],
+          0.05,
+          15,
+          0.05
+        ],
+        "text-size": [
+          "step",
+          [
+            "zoom"
+          ],
+          12,
+          15,
+          14
+        ],
+        "text-field": [
+          "coalesce",
+          [
+            "get",
+            "name:en"
+          ],
+          [
+            "get",
+            "name"
+          ]
+        ]
+      },
+      "paint": {
+        "text-color": [
+          "step",
+          [
+            "zoom"
+          ],
+          "#707070",
+          15,
+          "#707070"
+        ],
+        "text-halo-color": [
+          "step",
+          [
+            "zoom"
+          ],
+          "#fafafa",
+          15,
+          "#fafafa"
+        ],
+        "text-halo-width": [
+          "step",
+          [
+            "zoom"
+          ],
+          2,
+          15,
+          2
+        ]
+      },
+      "type": "symbol",
+      "id": "label_place_other",
+      "minzoom": 14,
+      "source": "protomaps",
+      "source-layer": "places",
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "geometry-type"
+          ],
+          "Point"
+        ],
+        [
+          "any",
+          [
+            "==",
             [
               "get",
-              "rank"
+              "kind_detail"
             ],
-            16
+            "quarter"
+          ],
+          [
+            "all",
+            [
+              "==",
+              [
+                "get",
+                "kind"
+              ],
+              "locality"
+            ],
+            [
+              "!",
+              [
+                "in",
+                [
+                  "get",
+                  "kind_detail"
+                ],
+                [
+                  "literal",
+                  [
+                    "city",
+                    "town",
+                    "village",
+                    "hamlet"
+                  ]
+                ]
+              ]
+            ]
+          ],
+          [
+            "all",
+            [
+              "==",
+              [
+                "get",
+                "kind"
+              ],
+              "neighbourhood"
+            ],
+            [
+              "==",
+              [
+                "get",
+                "kind_detail"
+              ],
+              "neighbourhood"
+            ]
           ]
         ]
       ]
@@ -3309,10 +3337,6 @@
           ],
           [
             "get",
-            "name_en"
-          ],
-          [
-            "get",
             "name"
           ]
         ]
@@ -3373,8 +3397,8 @@
       "type": "symbol",
       "minzoom": 12,
       "id": "label_place_village",
-      "source": "openmaptiles",
-      "source-layer": "place",
+      "source": "protomaps",
+      "source-layer": "places",
       "filter": [
         "all",
         [
@@ -3388,9 +3412,23 @@
           "==",
           [
             "get",
-            "class"
+            "kind"
           ],
-          "village"
+          "locality"
+        ],
+        [
+          "in",
+          [
+            "get",
+            "kind_detail"
+          ],
+          [
+            "literal",
+            [
+              "village",
+              "hamlet"
+            ]
+          ]
         ]
       ]
     },
@@ -3493,10 +3531,6 @@
           [
             "get",
             "name:en"
-          ],
-          [
-            "get",
-            "name_en"
           ],
           [
             "get",
@@ -3566,8 +3600,8 @@
       "type": "symbol",
       "minzoom": 10,
       "id": "label_place_town",
-      "source": "openmaptiles",
-      "source-layer": "place",
+      "source": "protomaps",
+      "source-layer": "places",
       "filter": [
         "all",
         [
@@ -3581,24 +3615,17 @@
           "==",
           [
             "get",
-            "class"
+            "kind"
           ],
-          "town"
+          "locality"
         ],
         [
-          "all",
+          "==",
           [
-            "has",
-            "rank"
+            "get",
+            "kind_detail"
           ],
-          [
-            "<=",
-            [
-              "get",
-              "rank"
-            ],
-            13
-          ]
+          "town"
         ]
       ]
     },
@@ -3720,10 +3747,6 @@
           [
             "get",
             "name:en"
-          ],
-          [
-            "get",
-            "name_en"
           ],
           [
             "get",
@@ -3800,8 +3823,8 @@
       "minzoom": 6,
       "maxzoom": 14,
       "id": "label_place_city",
-      "source": "openmaptiles",
-      "source-layer": "place",
+      "source": "protomaps",
+      "source-layer": "places",
       "filter": [
         "all",
         [
@@ -3815,7 +3838,15 @@
           "==",
           [
             "get",
-            "class"
+            "kind"
+          ],
+          "locality"
+        ],
+        [
+          "==",
+          [
+            "get",
+            "kind_detail"
           ],
           "city"
         ],
@@ -3825,22 +3856,7 @@
             "get",
             "capital"
           ],
-          2
-        ],
-        [
-          "all",
-          [
-            "has",
-            "rank"
-          ],
-          [
-            ">=",
-            [
-              "get",
-              "rank"
-            ],
-            4
-          ]
+          "yes"
         ],
         [
           "!",
@@ -3858,6 +3874,221 @@
               ]
             ]
           ]
+        ]
+      ]
+    },
+    {
+      "layout": {
+        "text-anchor": [
+          "step",
+          [
+            "zoom"
+          ],
+          "center",
+          0,
+          "left",
+          12,
+          "center"
+        ],
+        "text-justify": "center",
+        "text-max-width": [
+          "step",
+          [
+            "zoom"
+          ],
+          8,
+          12,
+          8
+        ],
+        "symbol-spacing": [
+          "step",
+          [
+            "zoom"
+          ],
+          250,
+          12,
+          250
+        ],
+        "text-font": [
+          "step",
+          [
+            "zoom"
+          ],
+          [
+            "literal",
+            [
+              "Gdn Text Sans TS3Bold"
+            ]
+          ],
+          12,
+          [
+            "literal",
+            [
+              "GH Guardian Headline Bold"
+            ]
+          ]
+        ],
+        "text-letter-spacing": [
+          "step",
+          [
+            "zoom"
+          ],
+          0.05,
+          12,
+          0.08
+        ],
+        "text-size": {
+          "stops": [
+            [
+              4,
+              12
+            ],
+            [
+              8,
+              14
+            ],
+            [
+              12,
+              16
+            ]
+          ]
+        },
+        "text-field": [
+          "coalesce",
+          [
+            "get",
+            "name:en"
+          ],
+          [
+            "get",
+            "name"
+          ]
+        ],
+        "icon-image": [
+          "step",
+          [
+            "zoom"
+          ],
+          "",
+          0,
+          "square-12",
+          12,
+          ""
+        ],
+        "icon-size": 0.625,
+        "text-offset": [
+          "step",
+          [
+            "zoom"
+          ],
+          [
+            "literal",
+            [
+              0,
+              0
+            ]
+          ],
+          0,
+          [
+            "literal",
+            [
+              0.625,
+              0.25
+            ]
+          ],
+          12,
+          [
+            "literal",
+            [
+              0,
+              0
+            ]
+          ]
+        ]
+      },
+      "paint": {
+        "text-color": [
+          "step",
+          [
+            "zoom"
+          ],
+          "#707070",
+          12,
+          "#707070"
+        ],
+        "text-halo-color": [
+          "step",
+          [
+            "zoom"
+          ],
+          "#fafafa",
+          12,
+          "#fafafa"
+        ],
+        "text-halo-width": [
+          "step",
+          [
+            "zoom"
+          ],
+          2,
+          12,
+          2
+        ],
+        "text-opacity": {
+          "stops": [
+            [
+              4,
+              0.5
+            ],
+            [
+              5,
+              1
+            ]
+          ]
+        },
+        "icon-opacity": {
+          "stops": [
+            [
+              4,
+              0.5
+            ],
+            [
+              5,
+              1
+            ]
+          ]
+        }
+      },
+      "type": "symbol",
+      "minzoom": 4,
+      "maxzoom": 13,
+      "id": "label_place_capital",
+      "source": "protomaps",
+      "source-layer": "places",
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "geometry-type"
+          ],
+          "Point"
+        ],
+        [
+          "==",
+          [
+            "get",
+            "kind"
+          ],
+          "locality"
+        ],
+        [
+          "==",
+          [
+            "get",
+            "capital"
+          ],
+          "yes"
         ]
       ]
     },
@@ -3950,10 +4181,6 @@
           [
             "get",
             "name:en"
-          ],
-          [
-            "get",
-            "name_en"
           ],
           [
             "get",
@@ -4065,8 +4292,8 @@
       "minzoom": 4,
       "maxzoom": 13,
       "id": "label_place_city_large",
-      "source": "openmaptiles",
-      "source-layer": "place",
+      "source": "protomaps",
+      "source-layer": "places",
       "filter": [
         "all",
         [
@@ -4075,6 +4302,22 @@
             "geometry-type"
           ],
           "Point"
+        ],
+        [
+          "==",
+          [
+            "get",
+            "kind"
+          ],
+          "locality"
+        ],
+        [
+          "==",
+          [
+            "get",
+            "kind_detail"
+          ],
+          "city"
         ],
         [
           "!=",
@@ -4082,249 +4325,22 @@
             "get",
             "capital"
           ],
-          2
+          "yes"
         ],
         [
           "all",
           [
             "has",
-            "rank"
+            "min_zoom"
           ],
           [
             "<=",
             [
               "get",
-              "rank"
+              "min_zoom"
             ],
-            3
+            4
           ]
-        ],
-        [
-          "==",
-          [
-            "get",
-            "class"
-          ],
-          "city"
-        ]
-      ]
-    },
-    {
-      "layout": {
-        "text-anchor": [
-          "step",
-          [
-            "zoom"
-          ],
-          "center",
-          0,
-          "left",
-          12,
-          "center"
-        ],
-        "text-justify": "center",
-        "text-max-width": [
-          "step",
-          [
-            "zoom"
-          ],
-          8,
-          12,
-          8
-        ],
-        "symbol-spacing": [
-          "step",
-          [
-            "zoom"
-          ],
-          250,
-          12,
-          250
-        ],
-        "text-font": [
-          "step",
-          [
-            "zoom"
-          ],
-          [
-            "literal",
-            [
-              "Gdn Text Sans TS3Bold"
-            ]
-          ],
-          12,
-          [
-            "literal",
-            [
-              "GH Guardian Headline Bold"
-            ]
-          ]
-        ],
-        "text-letter-spacing": [
-          "step",
-          [
-            "zoom"
-          ],
-          0.05,
-          12,
-          0.08
-        ],
-        "text-size": {
-          "stops": [
-            [
-              4,
-              12
-            ],
-            [
-              8,
-              14
-            ],
-            [
-              12,
-              16
-            ]
-          ]
-        },
-        "text-field": [
-          "coalesce",
-          [
-            "get",
-            "name:en"
-          ],
-          [
-            "get",
-            "name_en"
-          ],
-          [
-            "get",
-            "name"
-          ]
-        ],
-        "icon-image": [
-          "step",
-          [
-            "zoom"
-          ],
-          "",
-          0,
-          "square-12",
-          12,
-          ""
-        ],
-        "icon-size": 0.625,
-        "text-offset": [
-          "step",
-          [
-            "zoom"
-          ],
-          [
-            "literal",
-            [
-              0,
-              0
-            ]
-          ],
-          0,
-          [
-            "literal",
-            [
-              0.625,
-              0.25
-            ]
-          ],
-          12,
-          [
-            "literal",
-            [
-              0,
-              0
-            ]
-          ]
-        ]
-      },
-      "paint": {
-        "text-color": [
-          "step",
-          [
-            "zoom"
-          ],
-          "#707070",
-          12,
-          "#707070"
-        ],
-        "text-halo-color": [
-          "step",
-          [
-            "zoom"
-          ],
-          "#fafafa",
-          12,
-          "#fafafa"
-        ],
-        "text-halo-width": [
-          "step",
-          [
-            "zoom"
-          ],
-          2,
-          12,
-          2
-        ],
-        "text-opacity": {
-          "stops": [
-            [
-              4,
-              0.5
-            ],
-            [
-              5,
-              1
-            ]
-          ]
-        },
-        "icon-opacity": {
-          "stops": [
-            [
-              4,
-              0.5
-            ],
-            [
-              5,
-              1
-            ]
-          ]
-        }
-      },
-      "type": "symbol",
-      "minzoom": 4,
-      "maxzoom": 13,
-      "id": "label_place_capital",
-      "source": "openmaptiles",
-      "source-layer": "place",
-      "filter": [
-        "all",
-        [
-          "==",
-          [
-            "geometry-type"
-          ],
-          "Point"
-        ],
-        [
-          "==",
-          [
-            "get",
-            "capital"
-          ],
-          2
-        ],
-        [
-          "==",
-          [
-            "get",
-            "class"
-          ],
-          "city"
         ]
       ]
     },
@@ -4403,10 +4419,6 @@
           ],
           [
             "get",
-            "name_en"
-          ],
-          [
-            "get",
             "name"
           ]
         ]
@@ -4476,8 +4488,8 @@
       "minzoom": 5,
       "maxzoom": 13,
       "id": "label_place_state",
-      "source": "openmaptiles",
-      "source-layer": "place",
+      "source": "protomaps",
+      "source-layer": "places",
       "filter": [
         "all",
         [
@@ -4491,24 +4503,9 @@
           "==",
           [
             "get",
-            "class"
+            "kind"
           ],
-          "state"
-        ],
-        [
-          "all",
-          [
-            "has",
-            "rank"
-          ],
-          [
-            "<=",
-            [
-              "get",
-              "rank"
-            ],
-            1
-          ]
+          "region"
         ]
       ]
     },
@@ -4608,10 +4605,6 @@
           ],
           [
             "get",
-            "name_en"
-          ],
-          [
-            "get",
             "name"
           ]
         ]
@@ -4672,8 +4665,8 @@
       "type": "symbol",
       "maxzoom": 10,
       "id": "label_place_country_minor",
-      "source": "openmaptiles",
-      "source-layer": "place",
+      "source": "protomaps",
+      "source-layer": "places",
       "filter": [
         "all",
         [
@@ -4687,7 +4680,7 @@
           "==",
           [
             "get",
-            "class"
+            "kind"
           ],
           "country"
         ],
@@ -4695,15 +4688,15 @@
           "all",
           [
             "has",
-            "rank"
+            "min_zoom"
           ],
           [
             ">=",
             [
               "get",
-              "rank"
+              "min_zoom"
             ],
-            2
+            4
           ]
         ]
       ]
@@ -4804,10 +4797,6 @@
           ],
           [
             "get",
-            "name_en"
-          ],
-          [
-            "get",
             "name"
           ]
         ],
@@ -4869,8 +4858,8 @@
       "type": "symbol",
       "maxzoom": 12,
       "id": "label_place_country_major",
-      "source": "openmaptiles",
-      "source-layer": "place",
+      "source": "protomaps",
+      "source-layer": "places",
       "filter": [
         "all",
         [
@@ -4881,27 +4870,27 @@
           "Point"
         ],
         [
+          "==",
+          [
+            "get",
+            "kind"
+          ],
+          "country"
+        ],
+        [
           "all",
           [
             "has",
-            "rank"
+            "min_zoom"
           ],
           [
             "<=",
             [
               "get",
-              "rank"
+              "min_zoom"
             ],
-            1
+            3
           ]
-        ],
-        [
-          "==",
-          [
-            "get",
-            "class"
-          ],
-          "country"
         ]
       ]
     }

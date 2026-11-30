@@ -1,0 +1,93 @@
+@use "interactive-style-library/source/mq.scss" as *;
+
+// Facewall layout — breakpoints mapped from old slim/artie onto ISL tokens:
+// slim ≈ mobileLandscape, artie ≈ phablet
+
+.facewall_container {
+  width: 100%;
+  max-width: 100%;
+  margin: auto;
+  box-sizing: border-box;
+  padding: 0;
+  background-color: var(--primary-bg-color);
+
+  #facewall_panel {
+    font-size: 16px;
+  }
+}
+
+.facewall_block_container {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  position: relative;
+}
+
+.facewall_image {
+  width: calc(100% - 20px);
+  margin: 10px;
+  height: 0;
+  padding-bottom: calc(100% - 20px);
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.facewall_block {
+  height: 0;
+  flex: 0 0 auto;
+  cursor: pointer;
+  position: relative;
+}
+
+.facewall_title {
+  width: calc(100% - 20px);
+  box-sizing: border-box;
+  padding-left: 10px;
+  padding-right: 0px;
+  float: left;
+
+  .faces_and_heads {
+    font-size: 14px;
+    line-height: 115%;
+    min-height: 35px;
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+    color: var(--news-core-03);
+    font-family:
+      "Guardian Titlepiece", "GH Guardian Headline", "Guardian Text Egyptian Web",
+      Georgia, serif;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+
+    @include mq($until: 329px) {
+      font-size: 10px;
+    }
+
+    @include mq($from: desktop) {
+      font-size: 15px;
+      line-height: 18px;
+      min-height: 36px;
+    }
+  }
+}
+
+.facewall_quads {
+  // Grow into the slack left by the basis so a full row meets the right edge.
+  // max-width keeps a short last row from stretching.
+  @include mq($until: desktop) {
+    flex: 1 1 calc(100% / 3 - 10px);
+    width: auto;
+    max-width: calc(100% / 3);
+    padding-bottom: calc(100% / 3 + 30px);
+  }
+
+  @include mq($from: desktop) {
+    flex: 1 1 calc(25% - 10px);
+    width: auto;
+    max-width: 25%;
+    padding-bottom: calc(25% + 36px);
+  }
+}

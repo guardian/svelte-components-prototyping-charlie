@@ -1,4 +1,6 @@
 <script>
+  // Dev-only light/dark preview toggle: renders nothing in production builds
+  import DarkModeToggle from "$lib/components/guardian/DarkModeToggle.svelte"
   import Firemap from "./Firemap.svelte"
   import Resizer from "$lib/components/guardian/Resizer.svelte"
   let { name } = $props()
@@ -18,6 +20,8 @@
   source="Guardian graphic. Source: <a href='https://www.emergency.wa.gov.au/' target='_blank'>EmergencyWA website</a>, OpenStreetMap"
   on:timestamp={(e) => (timestamp = e.detail)}
 />
+
+<DarkModeToggle />
 
 <style lang="scss">
 </style>

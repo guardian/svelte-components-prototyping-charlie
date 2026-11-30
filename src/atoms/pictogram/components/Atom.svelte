@@ -1,4 +1,6 @@
 <script>
+  // Dev-only light/dark preview toggle: renders nothing in production builds
+  import DarkModeToggle from "$lib/components/guardian/DarkModeToggle.svelte"
   import Icon from "./icon.svelte"
 
   const iconIndexes = Array.from({ length: 10 }, (_, index) => index)
@@ -43,6 +45,8 @@
     </div>
   </div>
 </div>
+
+<DarkModeToggle />
 
 <style lang="scss">
   .atom {

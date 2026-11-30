@@ -1,4 +1,6 @@
 <script>
+  // Dev-only light/dark preview toggle: renders nothing in production builds
+  import DarkModeToggle from "$lib/components/guardian/DarkModeToggle.svelte"
   // Core imports
   import { onMount } from 'svelte'
   import { getJson } from '$lib/helpers/guardian/toolbelt.js';
@@ -339,6 +341,8 @@
   />
 
 </div>
+
+<DarkModeToggle />
 
 <style lang="scss">
 

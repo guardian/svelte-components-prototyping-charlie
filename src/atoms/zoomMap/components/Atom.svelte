@@ -1,4 +1,6 @@
 <script>
+  // Dev-only light/dark preview toggle: renders nothing in production builds
+  import DarkModeToggle from "$lib/components/guardian/DarkModeToggle.svelte"
   import Carto from "./Carto.svelte"
   import Resizer from "$lib/components/guardian/Resizer.svelte"
   import { onMount } from "svelte"
@@ -54,6 +56,8 @@
     source="<a href='https://www.emergency.wa.gov.au/' target='_blank'>EmergencyWA website</a>, OpenStreetMap"
   />
 {/if}
+
+<DarkModeToggle />
 
 <style lang="scss">
 </style>

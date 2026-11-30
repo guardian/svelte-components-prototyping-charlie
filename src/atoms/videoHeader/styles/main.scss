@@ -12,12 +12,18 @@
 body {
   @include light-mode-colors;
 
-  // dark-mode styles eg:
-  // background-color: var(--primary-bg-color) !important;
+  // Use the light/dark variables for the page itself, so it switches with them
+  background-color: var(--primary-bg-color) !important;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-color-scheme="light"]) body {
     @include dark-mode-colors;
   }
+}
+
+// Guardian web pages set data-color-scheme="dark" when the reader picks dark
+// mode themselves, whatever the device setting. DarkModeToggle also uses this.
+:root[data-color-scheme="dark"] body {
+  @include dark-mode-colors;
 }

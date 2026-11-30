@@ -1,4 +1,6 @@
 <script >
+  // Dev-only light/dark preview toggle: renders nothing in production builds
+  import DarkModeToggle from "$lib/components/guardian/DarkModeToggle.svelte"
   import { onMount } from 'svelte'
   import Header from './Header.svelte'
   import Progress from './Progress.svelte'
@@ -392,6 +394,8 @@
   <Footer />
 
 </div>
+
+<DarkModeToggle />
 
 <style lang="scss">
 

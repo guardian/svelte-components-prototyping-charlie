@@ -1,4 +1,6 @@
 <script>
+  // Dev-only light/dark preview toggle: renders nothing in production builds
+  import DarkModeToggle from "$lib/components/guardian/DarkModeToggle.svelte"
   import Carto from "./Carto.svelte"
   // import Resizer from "$lib/components/guardian/Resizer.svelte"
   import { categoricalLight } from '$lib/helpers/guardian/colours';
@@ -42,6 +44,8 @@
   </div>
 
 </div>
+
+<DarkModeToggle />
 
 <style lang="scss">
 
