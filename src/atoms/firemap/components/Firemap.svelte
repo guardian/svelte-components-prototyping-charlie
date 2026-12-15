@@ -6,7 +6,7 @@
   // Add a loading state to the map
 
   // Core imports
-  import { onMount, tick } from "svelte"
+  import { onMount, onDestroy, tick } from "svelte"
   import { createEventDispatcher } from "svelte"
   import { getJson } from "$lib/helpers/guardian/toolbelt.js"
   // Guardian approved colour palettes
@@ -28,13 +28,30 @@
   //import {getExampleData, exampledata} from '$lib/stores/example.svelte.js';
 
   let width = $state(620)
+  // Map widths below this count as mobile (cooperative gestures, zoomed out)
+  const MOBILE_BREAKPOINT = 480
   let height = 500
-  let warningColours = {
+  // Warning levels coloured on the warnings map. Agencies spell some levels
+  // differently, so aliases share a colour.
+  const warningColours = {
     Advice: "#fed976",
     "Watch and Act": "#fd8d3c",
     "Watch & Act": "#fd8d3c",
     "Emergency Warning": "#b10026",
   }
+  // Any other category (e.g. "Not Applicable", "Community Information")
+  const otherWarningColour = "#a8a8a8"
+  const mainWarnings = ["Advice", "Watch and Act", "Emergency Warning"]
+
+  // MapLibre expression: colour by the feature's `category`
+  const warningColourExpression = [
+    "match",
+    ["get", "category"],
+    ...Object.entries(warningColours).flat(),
+    otherWarningColour,
+  ]
+  // Colour for fire boundary / burnt area feeds, which have no warning category
+  const boundaryColour = "#e8590c"
   // Toggle to disable map interactions (set to false to disable zoom/pan)
 
   // For debugging
@@ -67,19 +84,7 @@
       type: "line",
       source: "overlays",
       paint: {
-        "line-color": [
-          "match",
-          ["get", "category"],
-          "Advice",
-          warningColours["Advice"],
-          "Watch and Act",
-          warningColours["Watch and Act"],
-          "Watch & Act",
-          warningColours["Watch & Act"],
-          "Emergency Warning",
-          warningColours["Emergency Warning"],
-          "#000", // fallback color
-        ],
+        "line-color": warningColourExpression,
         "line-width": 2,
       },
     },
@@ -88,20 +93,30 @@
       type: "fill",
       source: "overlays",
       paint: {
-        "fill-color": [
-          "match",
-          ["get", "category"],
-          "Advice",
-          warningColours["Advice"],
-          "Watch and Act",
-          warningColours["Watch and Act"],
-          "Watch & Act",
-          warningColours["Watch & Act"],  
-          "Emergency Warning",
-          warningColours["Emergency Warning"],
-          "#000", // fallback color
-        ],
+        "fill-color": warningColourExpression,
         "fill-opacity": 0.7,
+      },
+    },
+  ]
+
+  // Styles for the per-state fire boundary feeds (no warning category)
+  const boundaryStyles = [
+    {
+      id: "fire-fill",
+      type: "fill",
+      source: "overlays",
+      paint: {
+        "fill-color": boundaryColour,
+        "fill-opacity": 0.5,
+      },
+    },
+    {
+      id: "fire-stroke",
+      type: "line",
+      source: "overlays",
+      paint: {
+        "line-color": boundaryColour,
+        "line-width": 1.5,
       },
     },
   ]
@@ -109,13 +124,26 @@
   // Component props
   let {
     fireURL = "https://interactive.guim.co.uk/2026/01/aus-fire-map/VIC-warning.json",
-    timestampURL = "https://interactive.guim.co.uk/2026/01/aus-fire-map/vic-warning-timestamp.json",
+    // If null, the timestamp is taken from the newest `date_retrieved` in the fire data
+    timestampURL = null,
+    // "warnings" colours areas by warning level (needs a `category` property);
+    // "boundaries" draws fire boundaries / burnt areas in a single colour
+    dataType = "warnings",
     MAP_INTERACTIVE = true,
     center = [116.03196265904751, -31.90047341428921],
     zoom = 8,
+    // Optional [[west, south], [east, north]]. When set, the map fits these
+    // instead of using center and zoom
+    bounds = null,
+    // Zoom out this many levels on narrow screens, so a fixed center + zoom
+    // shows roughly the same area on mobile as on desktop. Not used with bounds,
+    // which already adapt to the map's width.
+    mobileZoomOffset = 1,
+    // Shown over the map when the feed has no features
+    emptyMessage = "No current fires reported",
     headline = "Perth bushfires",
     subtitle = "Showing bushfire warning areas. Data last checked {timestamp} (AEST). This map should not be relied on in an emergency, please check the <a href='https://www.emergency.wa.gov.au/' target='_blank'>EmergencyWA website</a> for the latest information",
-    source = "Guardian graphic. Source: <a href='https://www.emergency.wa.gov.au/' target='_blank'>EmergencyWA website</a>, OpenStreetMap",
+    source = "<a href='https://www.emergency.wa.gov.au/' target='_blank'>EmergencyWA website</a>, OpenStreetMap",
   } = $props()
 
   let mapInstance
@@ -125,7 +153,31 @@
   let minimapProjection
   let timestamp = $state(null)
   let isLoading = $state(true)
+  let isEmpty = $state(false)
+  // True when the feed has categories outside the three main warning levels
+  let hasOtherWarnings = $state(false)
   const dispatch = createEventDispatcher()
+
+  // Newest `date_retrieved` (epoch ms) in the feed, formatted in Sydney time
+  function timestampFromFeatures(features) {
+    const newest = Math.max(
+      0,
+      ...features.map((f) => Number(f.properties?.date_retrieved) || 0),
+    )
+    if (!newest) return null
+    return new Date(newest).toLocaleString("en-AU", {
+      timeZone: "Australia/Sydney",
+      day: "numeric",
+      month: "long",
+      hour: "numeric",
+      minute: "2-digit",
+      timeZoneName: "short",
+    })
+  }
+
+  onDestroy(() => {
+    mapInstance?.remove()
+  })
 
   // Function to update minimap viewport rectangle
   function updateMinimap() {
@@ -205,15 +257,24 @@
 
   // Component lifecycle
   onMount(async () => {
-    // Fetch the fire data first
-    const fires = await getJson(
-        fireURL,
+    // Fetch the fire data first. getJson returns [] on failure.
+    const response = await getJson(fireURL)
+    const fires =
+      response && Array.isArray(response.features)
+        ? response
+        : { type: "FeatureCollection", features: [] }
+    isEmpty = fires.features.length === 0
+    hasOtherWarnings = fires.features.some(
+      (f) => !(f.properties?.category in warningColours),
     )
-    const timestamp_json = await getJson(
-      timestampURL,
-    )
-    timestamp = timestamp_json.lastUpdated
-    dispatch("timestamp", timestamp)
+
+    if (timestampURL) {
+      const timestamp_json = await getJson(timestampURL)
+      timestamp = timestamp_json?.lastUpdated ?? null
+    } else {
+      timestamp = timestampFromFeatures(fires.features)
+    }
+    if (timestamp) dispatch("timestamp", timestamp)
 
     let mapDefs = {
       version: 8,
@@ -236,15 +297,25 @@
       sprite: "",
       glyphs:
         "https://interactive.guim.co.uk/maptiles/fonts/{fontstack}/{range}.pbf",
-      layers: [...basemap, ...fireStyles],
+      layers: [
+        ...basemap,
+        ...(dataType === "boundaries" ? boundaryStyles : fireStyles),
+      ],
     }
+
+    // Measure the container directly: bind:clientWidth may not have run yet
+    const mapWidth =
+      document.getElementById("fireMap")?.clientWidth ?? width
+    const isNarrow = mapWidth < MOBILE_BREAKPOINT
+    const startZoom = Math.max(0, isNarrow ? zoom - mobileZoomOffset : zoom)
 
     mapInstance = new Map({
       container: "fireMap",
       style: mapDefs,
-      center: center,
-      zoom: zoom,
-      cooperativeGestures: width < 480 ? true : false,
+      ...(bounds
+        ? { bounds, fitBoundsOptions: { padding: 20 } }
+        : { center, zoom: startZoom }),
+      cooperativeGestures: isNarrow,
     })
 
     // Disable interactions if MAP_INTERACTIVE is false
@@ -336,8 +407,12 @@
     }
 
     mapInstance.on("load", () => {
-      mapInstance.setCenter(center)
       mapInstance.resize()
+      if (bounds) {
+        mapInstance.fitBounds(bounds, { padding: 20, animate: false })
+      } else {
+        mapInstance.setCenter(center)
+      }
     })
 
     // mapInstance.on('resize', () => {
@@ -357,24 +432,31 @@
     </div>
 
     <div id="chartKey">
+      {#if dataType === "boundaries"}
       <div class="keyDiv">
         <span
           class="keySquare"
-          style="background-color:{warningColours['Advice']};"
-        ></span> <span class="keyText">Advice</span>
+          style="background-color:{boundaryColour};"
+        ></span> <span class="keyText">Fire boundary</span>
       </div>
+      {:else}
+      {#each mainWarnings as level}
       <div class="keyDiv">
         <span
           class="keySquare"
-          style="background-color:{warningColours['Watch and Act']};"
-        ></span> <span class="keyText">Watch and Act</span>
+          style="background-color:{warningColours[level]};"
+        ></span> <span class="keyText">{level}</span>
       </div>
+      {/each}
+      {#if hasOtherWarnings}
       <div class="keyDiv">
         <span
           class="keySquare"
-          style="background-color:{warningColours['Emergency Warning']};"
-        ></span> <span class="keyText">Emergency Warning</span>
+          style="background-color:{otherWarningColour};"
+        ></span> <span class="keyText">Other incidents</span>
       </div>
+      {/if}
+      {/if}
     </div>
 
     <div
@@ -386,6 +468,9 @@
           <div class="spinner" aria-hidden="true"></div>
           <span class="loading-text">Loading map…</span>
         </div>
+      {/if}
+      {#if !isLoading && isEmpty}
+        <div class="empty-message" role="status">{emptyMessage}</div>
       {/if}
       <div id="minimap"></div>
     </div>
@@ -411,6 +496,19 @@
       width: 100%;
       height: 500px;
       position: relative;
+
+      .empty-message {
+        position: absolute;
+        top: 12px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 1500;
+        padding: 6px 10px;
+        background: rgba(255, 255, 255, 0.9);
+        font-size: 14px;
+        color: #333;
+        white-space: nowrap;
+      }
 
       .loading-overlay {
         position: absolute;

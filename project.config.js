@@ -7,7 +7,7 @@ export default {
     renderingPlatform: "web", // Options: 'web' | 'apps',
     atomPosition: 1, // Sets the nth position the atom will appear in the article body
     placement: "body", // Options: 'body' | 'mainMedia',
-    customData: { "foo": "bar" }, // Optional configuration data to be passed to the atom
+    customData: { "foo": "bar", "state": "tas" , center: [147.871304879033, -42.48158585768145], zoom: 10  }, // Optional configuration data to be passed to the atom
   },
   placeholders: {
     headline: "How the Svelte atom template works",
