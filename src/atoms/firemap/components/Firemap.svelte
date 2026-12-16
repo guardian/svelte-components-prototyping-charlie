@@ -9,18 +9,14 @@
   import { onMount, onDestroy, tick } from "svelte"
   import { createEventDispatcher } from "svelte"
   import { getJson } from "$lib/helpers/guardian/toolbelt.js"
-  // Guardian approved colour palettes
-  import {
-    categoricalLight,
-    categoricalDark,
-  } from "$lib/helpers/guardian/colours"
   import maplibregl from "maplibre-gl"
   import "maplibre-gl/dist/maplibre-gl.css"
   const { Map, ScaleControl } = maplibregl
   import { geoMercator, geoPath } from "d3-geo"
   import { select } from "d3-selection"
 
-  import basemap from "$lib/mapstyles/basemap-styles.json"
+  import { Protocol } from "pmtiles"
+  import { getMapStyle } from "$lib/helpers/mapping/mapStyles.js"
   import aus from "$lib/mapstyles/aus-simple.json"
   // Add darkmode detection here at some point
 
@@ -52,31 +48,6 @@
   ]
   // Colour for fire boundary / burnt area feeds, which have no warning category
   const boundaryColour = "#e8590c"
-  // Toggle to disable map interactions (set to false to disable zoom/pan)
-
-  // For debugging
-
-  // const centerPoint = {
-  //       'type': 'FeatureCollection',
-  //       'features': [
-  //           {
-  //               'type': 'Feature',
-  //               'geometry': {
-  //                   'type': 'Point',
-  //                   'coordinates': center
-  //               }
-  //           }
-  //       ]
-  //   };
-  // const centerStyle = {
-  //   "id":"center-point",
-  //   "type":"circle",
-  //   "source":"center-point",
-  //   "paint":{
-  //     "circle-radius":10,
-  //     "circle-color":"#000"
-  //   }
-  // }
 
   const fireStyles = [
     {
@@ -139,6 +110,8 @@
     // shows roughly the same area on mobile as on desktop. Not used with bounds,
     // which already adapt to the map's width.
     mobileZoomOffset = 1,
+    // Basemap: "graphics" (plain, flat grey land) or "topo" (hillshade, more detail)
+    mapStyle = "graphics",
     // Shown over the map when the feed has no features
     emptyMessage = "No current fires reported",
     headline = "Perth bushfires",
@@ -276,30 +249,32 @@
     }
     if (timestamp) dispatch("timestamp", timestamp)
 
-    let mapDefs = {
-      version: 8,
+    // The basemap's tiles are served as PMTiles
+    maplibregl.addProtocol("pmtiles", new Protocol().tile)
+
+    // Add the fire data to the basemap, drawn above roads and borders but
+    // below the place and road names so those stay readable
+    const basemapStyle = getMapStyle(mapStyle)
+    const firstLabel = basemapStyle.layers.findIndex(
+      (layer) => layer.type === "symbol",
+    )
+    const insertAt = firstLabel === -1 ? basemapStyle.layers.length : firstLabel
+    const overlayLayers =
+      dataType === "boundaries" ? boundaryStyles : fireStyles
+
+    const mapDefs = {
+      ...basemapStyle,
       sources: {
-        "vector-tiles": {
-          type: "vector",
-          tiles: [
-            "https://interactive.guim.co.uk/maptiles/world/{z}/{x}/{y}.pbf",
-          ],
-        },
+        ...basemapStyle.sources,
         overlays: {
           type: "geojson",
           data: fires,
         },
-        // 'center-point': {
-        //   "type": "geojson",
-        //   "data": centerPoint
-        // }
       },
-      sprite: "",
-      glyphs:
-        "https://interactive.guim.co.uk/maptiles/fonts/{fontstack}/{range}.pbf",
       layers: [
-        ...basemap,
-        ...(dataType === "boundaries" ? boundaryStyles : fireStyles),
+        ...basemapStyle.layers.slice(0, insertAt),
+        ...overlayLayers,
+        ...basemapStyle.layers.slice(insertAt),
       ],
     }
 
@@ -316,6 +291,8 @@
         ? { bounds, fitBoundsOptions: { padding: 20 } }
         : { center, zoom: startZoom }),
       cooperativeGestures: isNarrow,
+      // OpenStreetMap is credited in the footer
+      attributionControl: false,
     })
 
     // Disable interactions if MAP_INTERACTIVE is false
@@ -414,12 +391,6 @@
         mapInstance.setCenter(center)
       }
     })
-
-    // mapInstance.on('resize', () => {
-    //   console.log('resize');
-    //   mapInstance.setCenter(center);
-    //   // mapInstance.resize();
-    // });
   })
 </script>
 

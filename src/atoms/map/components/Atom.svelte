@@ -9,7 +9,9 @@
 
   let mapSettings = $state({
       interactive: true,
-      style: /** @type {'graphics'} */ ('graphics'),
+      // "graphics": plain basemap with flat grey land, for data on top
+      // "topo": hillshade and more land detail
+      style: /** @type {'graphics' | 'topo'} */ ('graphics'),
       viewport: {
         bounds: /** @type {[[number, number], [number, number]]} */ ([[112, -44.5], [154.5, -10]])
       },

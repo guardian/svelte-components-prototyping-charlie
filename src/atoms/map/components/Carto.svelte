@@ -9,8 +9,7 @@
   import { geoOrthographic, geoPath } from 'd3-geo';
   import { select } from 'd3-selection';
   import { feature } from 'topojson-client';
-  import graphicsStyle from '$lib/mapstyles/graphics.json';
-  import protomapsStyle from '$lib/mapstyles/protomaps.json';
+  import { getMapStyle } from '$lib/helpers/mapping/mapStyles.js';
 
   // These need to be re-done from the ground up in a more comprehensive way
   import disputedBorders from '$lib/mapstyles/disputed_borders.json';
@@ -18,7 +17,7 @@
 
   import { updateScaleControlPosition, updateMinimap } from '$lib/helpers/mapping/mappingUtils.js'
 
-  /** @typedef {'graphics' | 'protomaps'} MapStyleName */
+  /** @typedef {import('$lib/helpers/mapping/mapStyles.js').MapStyleName} MapStyleName */
   /** @typedef {[number, number]} LngLatTuple */
   /** @typedef {[LngLatTuple, LngLatTuple]} BoundsTuple */
   /** @typedef {{ bounds?: BoundsTuple, center?: LngLatTuple, zoom?: number }} MapViewport */
@@ -47,19 +46,6 @@
 
   /** @type {LngLatTuple} */
   const DEFAULT_MINIMAP_CENTER = [0, 20];
-  /** @type {Record<MapStyleName, import('maplibre-gl').StyleSpecification>} */
-  const MAP_STYLES = {
-    graphics: /** @type {import('maplibre-gl').StyleSpecification} */ (graphicsStyle),
-    protomaps: /** @type {import('maplibre-gl').StyleSpecification} */ (protomapsStyle)
-  };
-
-  /** @param {MapSettings} settings
-   *  @returns {MapStyleName}
-   */
-  function getSelectedStyle(settings) {
-    return settings?.style === 'protomaps' ? 'protomaps' : 'graphics';
-  }
-
   /** @param {MapSettings} settings
    *  @returns {MapViewport}
    */
@@ -127,14 +113,14 @@
 
   // Component lifecycle
   onMount(() => {
-    const selectedStyle = getSelectedStyle(mapSettings);
     const viewport = getViewport(mapSettings);
     const viewportCenter = getViewportCenter(viewport);
     const viewportZoom = getViewportZoom(viewport);
 
     const map = mapInstance = new Map({
       container: 'map1',
-      style: MAP_STYLES[selectedStyle],
+      // "graphics" (plain, flat grey land) or "topo" (hillshade, more detail)
+      style: getMapStyle(mapSettings?.style),
       center: viewportCenter,
       cooperativeGestures: width < 480 ? true : false,
       zoom: viewportZoom,
